@@ -1,0 +1,14 @@
+# Normalize line endings in the repository; check out with the OS default
+* text=auto
+
+# Shell scripts must keep LF endings to run on Linux/macOS
+*.sh text eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.bin binary
+*.mp4 binary
