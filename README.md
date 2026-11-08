@@ -19,17 +19,17 @@ Course project for **CO3037 – Internet of Things**, Ho Chi Minh City Universit
 
 ## Overview
 
-A small garden bed is monitored and watered automatically. A soil moisture node and an air temperature/humidity node send readings over BLE and ESP-NOW to a hub board, which forwards them over Wi-Fi/MQTT to a local IoT gateway on a PC. The gateway (ThingsBoard IoT Gateway) synchronizes all devices with the CoreIOT platform, where a dashboard, a RuleChain for automatic watering and Telegram alerts run. A Tasmota relay board switches the pump, fan and light. The gateway PC also hosts a local web UI, an AI event detector and an LLM assistant, so the garden can be monitored and controlled without Internet access. The hub also connects directly to CoreIOT for OTA firmware updates.
+A small garden bed is monitored and watered automatically. A soil moisture node and an air temperature/humidity node send readings over BLE and ESP-NOW to a hub board, which forwards them over Wi-Fi/MQTT to a local IoT gateway on a PC. The gateway (ThingsBoard IoT Gateway) synchronizes all devices with the CoreIOT platform, where a dashboard, a RuleChain for automatic watering and Telegram alerts run. A Tasmota relay board switches the pump. The gateway PC also hosts a local web UI, an AI event detector and an LLM assistant, so the garden can be monitored and controlled without Internet access. The hub also connects directly to CoreIOT for OTA firmware updates.
 
 ```
- node_ble ──BLE──► node_garden ──ESP-NOW──► node_hub ──────────── MQTT (OTA) ─────────────┐
+ node_ble ──BLE──► node_garden ──ESP-NOW──► node_hub ──────────── MQTT (OTA) ──────────────┐
  (DHT20)           (soil sensor)             │                                             │
                                              │ Wi-Fi / MQTT                                ▼
                                              ▼                                    ┌─────────────────┐
  relay board ◄──MQTT──► Mosquitto ◄──► ThingsBoard IoT Gateway ◄──MQTT Gateway──► │     CoreIOT     │
- (Tasmota: pump,        (gateway PC)    web UI · AI · assistant        API         │ dashboard, rules│
-  fan, light)                                                                      │ Telegram, OTA   │
-                                                                                   └─────────────────┘
+ (Tasmota: pump)        (gateway PC)    web UI · AI · assistant        API        │ dashboard, rules│
+                                                                                  │ Telegram, OTA   │
+                                                                                  └─────────────────┘
 ```
 
 Names, packets, topics and RPC methods are defined in [docs/protocol.md](docs/protocol.md).
@@ -85,7 +85,7 @@ Each folder has its own `README.md` with details: [firmware](firmware/README.md)
 | Device | Qty | Role |
 |---|---|---|
 | YoloUNO (ESP32-S3) | 3 | node_ble, node_garden, node_hub |
-| YD-ESP32-C3-4IN4OUT relay board | 1 | pump, fan, light (Tasmota) |
+| YD-ESP32-C3-4IN4OUT relay board | 1 | pump on relay 1 (Tasmota) |
 | DHT20 sensor (I2C) | 1 | air temperature and humidity |
 | Analog soil moisture sensor | 1 | soil moisture |
 | 3–6 V mini submersible pump + silicone tube (~7 mm inner diameter) | 1 | watering |
