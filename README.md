@@ -14,8 +14,8 @@ Course project for **CO3037 – Internet of Things**, Ho Chi Minh City Universit
 | No. | Full name | Student ID | GitHub | Main parts |
 |---|---|---|---|---|
 | 1 | Trịnh Nguyễn Phương Danh | `[Student ID]` | `pdanhehehe` | `[…]` |
-| 2 | `[Full name]` | `[Student ID]` | `[handle]` | `[…]` |
-| 3 | `[Full name]` | `[Student ID]` | `[handle]` | `[…]` |
+| 2 | Trần Nam Anh | `[Student ID]` | `[handle]` | `[…]` |
+| 3 | Nguyễn Thành Trường An | `[Student ID]` | `[handle]` | `[…]` |
 
 ## Overview
 
