@@ -1,0 +1,14 @@
+{
+  "folders": [
+    { "name": "CO3037_Assignment_261", "path": "." },
+    { "name": "node_ble", "path": "firmware/node_ble" },
+    { "name": "node_garden", "path": "firmware/node_garden" },
+    { "name": "node_hub", "path": "firmware/node_hub" }
+  ],
+  "extensions": {
+    "recommendations": [
+      "platformio.platformio-ide",
+      "ms-python.python"
+    ]
+  }
+}

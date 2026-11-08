@@ -1,0 +1,176 @@
+# Smart Mini Garden on CoreIOT
+
+Course project for **CO3037 – Internet of Things**, Ho Chi Minh City University of Technology (HCMUT), semester 261.
+
+| Item | Value |
+|---|---|
+| Instructor | Dr. Nguyễn Hòa Hưng |
+| Class – Group | `[ClassCode]` – `[GroupCode]` |
+| Report | `[ClassCode]_[GroupCode]_IoTReport.pdf` |
+| Demo video | `[link]` |
+| CoreIOT dashboard | `[public link, if any]` |
+| Repository | https://github.com/pdanhehehe/CO3037_Assignment_261 |
+
+| No. | Full name | Student ID | GitHub | Main parts |
+|---|---|---|---|---|
+| 1 | Trịnh Nguyễn Phương Danh | `[Student ID]` | `pdanhehehe` | `[…]` |
+| 2 | `[Full name]` | `[Student ID]` | `[handle]` | `[…]` |
+| 3 | `[Full name]` | `[Student ID]` | `[handle]` | `[…]` |
+
+## Overview
+
+A small garden bed is monitored and watered automatically. A soil moisture node and an air temperature/humidity node send readings over BLE and ESP-NOW to a hub board, which forwards them over Wi-Fi/MQTT to a local IoT gateway on a PC. The gateway (ThingsBoard IoT Gateway) synchronizes all devices with the CoreIOT platform, where a dashboard, a RuleChain for automatic watering and Telegram alerts run. A Tasmota relay board switches the pump, fan and light. The gateway PC also hosts a local web UI, an AI event detector and an LLM assistant, so the garden can be monitored and controlled without Internet access. The hub also connects directly to CoreIOT for OTA firmware updates.
+
+```
+ node_ble ──BLE──► node_garden ──ESP-NOW──► node_hub ──────────── MQTT (OTA) ─────────────┐
+ (DHT20)           (soil sensor)             │                                             │
+                                             │ Wi-Fi / MQTT                                ▼
+                                             ▼                                    ┌─────────────────┐
+ relay board ◄──MQTT──► Mosquitto ◄──► ThingsBoard IoT Gateway ◄──MQTT Gateway──► │     CoreIOT     │
+ (Tasmota: pump,        (gateway PC)    web UI · AI · assistant        API         │ dashboard, rules│
+  fan, light)                                                                      │ Telegram, OTA   │
+                                                                                   └─────────────────┘
+```
+
+Names, packets, topics and RPC methods are defined in [docs/protocol.md](docs/protocol.md).
+
+## Technology elements
+
+Status: ⬜ not started · 🟨 in progress · ✅ done with evidence in `docs/evidence/`
+
+| ID | Element | Where | Priority | Status |
+|---|---|---|---|---|
+| T06 | ESP-NOW communication | `firmware/node_garden` → `firmware/node_hub` | Core | ⬜ |
+| T08 | IoT Gateway on the PC | `gateway/mosquitto`, `gateway/tb-gateway` | Core | ⬜ |
+| T10 | Local monitoring and control UI | `gateway/web` | Core | ⬜ |
+| T11 | CoreIOT template and dashboard | `coreiot/` | Core | ⬜ |
+| T12 | RuleChain: automatic watering | `coreiot/` | Core | ⬜ |
+| T13 | Threshold alerts via Telegram | `coreiot/` | Core | ⬜ |
+| T15 | CoreIOT gateway synchronized with the local gateway | `gateway/tb-gateway`, `coreiot/` | Core | ⬜ |
+| T14 | OTA firmware update through CoreIOT | `firmware/node_hub`, `coreiot/` | Backup | ⬜ |
+| T07 | Web server on the device | `firmware/node_hub` | Backup | ⬜ |
+| T09 | AI on the gateway (event detection) | `gateway/ai` | Backup | ⬜ |
+| T03 | Sensor reaches another device over BLE | `firmware/node_ble` → `firmware/node_garden` | Extra | ⬜ |
+| N01 | LLM virtual assistant | `gateway/assistant` | Extra | ⬜ |
+
+## 6.1. Repository Link and Directory Structure
+
+Repository: https://github.com/pdanhehehe/CO3037_Assignment_261
+
+```
+CO3037_Assignment_261/
+├── firmware/      PlatformIO projects for the YoloUNO (ESP32-S3) boards
+│   ├── common/        shared BLE / ESP-NOW definitions
+│   ├── node_ble/      DHT20 → BLE GATT server
+│   ├── node_garden/   soil sensor, BLE client, ESP-NOW sender
+│   └── node_hub/      ESP-NOW receiver, web server, MQTT bridge, OTA
+├── gateway/       software on the gateway PC
+│   ├── mosquitto/     local MQTT broker configuration
+│   ├── tb-gateway/    ThingsBoard IoT Gateway configuration
+│   ├── ai/            event detection service
+│   ├── web/           local monitoring and control UI
+│   └── assistant/     LLM assistant
+├── tasmota/       relay board template and setup commands
+├── coreiot/       exported dashboards, rule chains, device profiles
+├── docs/          protocol, evidence, diagrams
+└── tools/         measurement scripts and results
+```
+
+Each folder has its own `README.md` with details: [firmware](firmware/README.md) · [gateway](gateway/README.md) · [tasmota](tasmota/README.md) · [coreiot](coreiot/README.md) · [docs](docs/README.md) · [tools](tools/README.md).
+
+## 6.2. Environment Requirements
+
+**Hardware**
+
+| Device | Qty | Role |
+|---|---|---|
+| YoloUNO (ESP32-S3) | 3 | node_ble, node_garden, node_hub |
+| YD-ESP32-C3-4IN4OUT relay board | 1 | pump, fan, light (Tasmota) |
+| DHT20 sensor (I2C) | 1 | air temperature and humidity |
+| Analog soil moisture sensor | 1 | soil moisture |
+| 3–6 V mini submersible pump + silicone tube (~7 mm inner diameter) | 1 | watering |
+| PC on the same 2.4 GHz WPA2-Personal Wi-Fi, with a fixed IP | 1 | gateway |
+
+**Software**
+
+| Software | Version |
+|---|---|
+| VS Code + PlatformIO IDE extension | latest |
+| Python | ≥ 3.10 |
+| Eclipse Mosquitto | 2.x |
+| ThingsBoard IoT Gateway | 3.8.6 |
+| Tasmota (ESP32-C3 build) | `[to pin]` |
+| MQTT Explorer, nRF Connect (testing) | latest |
+
+A CoreIOT account at [app.coreiot.io](https://app.coreiot.io) is required.
+
+## 6.3. Installation and Configuration
+
+Commands are for Windows PowerShell, run from the repository root.
+
+1. Clone the repository:
+   ```powershell
+   git clone https://github.com/pdanhehehe/CO3037_Assignment_261.git
+   cd CO3037_Assignment_261
+   ```
+2. Copy every example file and fill in your own values (the real files are ignored by git):
+   ```powershell
+   Copy-Item firmware\node_hub\include\config.example.h firmware\node_hub\include\config.h
+   Copy-Item firmware\node_garden\include\config.example.h firmware\node_garden\include\config.h
+   Copy-Item firmware\node_ble\include\config.example.h firmware\node_ble\include\config.h
+   Copy-Item gateway\.env.example gateway\.env
+   Copy-Item gateway\tb-gateway\config\tb_gateway.example.json gateway\tb-gateway\config\tb_gateway.json
+   ```
+3. CoreIOT: create the device `garden-gateway` (tick **Is gateway**) and the device `node-hub`; copy their access tokens into `tb_gateway.json` and `firmware/node_hub/include/config.h`. The sub-devices `garden-node`, `garden-relay` and `garden-ai` are created by the gateway. Import the dashboard and rule chain from `coreiot/` – see [coreiot/README.md](coreiot/README.md).
+4. Relay board: flash Tasmota and run the setup commands – see [tasmota/README.md](tasmota/README.md).
+5. Gateway PC: install Mosquitto, create the two Python virtual environments and install the packages – see [gateway/README.md](gateway/README.md).
+
+## 6.4. Build, Flash and Run
+
+**Firmware** (if `pio` is not on PATH, use `$env:USERPROFILE\.platformio\penv\Scripts\pio.exe`):
+```powershell
+pio run -d firmware\node_hub -t upload
+pio device monitor -d firmware\node_hub
+```
+Repeat for `firmware\node_garden` and `firmware\node_ble`.
+
+**Gateway PC** – each service in its own terminal:
+```powershell
+# 1. Local MQTT broker
+& "C:\Program Files\mosquitto\mosquitto.exe" -c gateway\mosquitto\mosquitto.conf -v
+# 2. ThingsBoard IoT Gateway (own virtual environment)
+cd gateway\tb-gateway; .\.venv\Scripts\Activate.ps1
+$env:TB_GW_CONFIG_DIR = "config"; thingsboard-gateway
+# 3. Local services (shared virtual environment gateway\.venv)
+gateway\.venv\Scripts\python.exe gateway\web\app.py
+gateway\.venv\Scripts\python.exe gateway\ai\anomaly_service.py
+gateway\.venv\Scripts\python.exe gateway\assistant\assistant.py
+```
+
+**Power-on order:** Mosquitto → ThingsBoard IoT Gateway → relay board → node_hub → node_ble → node_garden.
+
+**Check that it works:** the gateway log shows the MQTT connector connected to `127.0.0.1:1883` and the client connected to CoreIOT; `garden-node` and `garden-relay` appear as active devices on CoreIOT with fresh telemetry; switching the pump on the dashboard or the local web UI clicks relay 1 and updates its state.
+
+## Reused components and credits
+
+Updated whenever a component is added.
+
+| Component | Source | License | Used in |
+|---|---|---|---|
+| YoloUNO PlatformIO board definition | [nhanksd85/YoloUNO_PlatformIO](https://github.com/nhanksd85/YoloUNO_PlatformIO) | no license file (course material) | `firmware/*/boards/yolo_uno.json` |
+| Tasmota firmware | [arendst/Tasmota](https://github.com/arendst/Tasmota) | GPL-3.0 | relay board |
+| YD-ESP32-C3-4IN4OUT Tasmota template | [templates.blakadder.com](https://templates.blakadder.com) | EPL-2.0 | `tasmota/` |
+| ThingsBoard IoT Gateway and its example configuration | [thingsboard/thingsboard-gateway](https://github.com/thingsboard/thingsboard-gateway) | Apache-2.0 | `gateway/tb-gateway/` |
+| Eclipse Mosquitto | [mosquitto.org](https://mosquitto.org) | EPL-2.0 / EDL-1.0 | `gateway/mosquitto/` |
+| DHT20 library | [RobTillaart/DHT20](https://github.com/RobTillaart/DHT20) | MIT | `firmware/node_ble` |
+| PubSubClient | [knolleary/pubsubclient](https://github.com/knolleary/pubsubclient) | MIT | `firmware/node_hub` |
+| ArduinoJson | [bblanchon/ArduinoJson](https://github.com/bblanchon/ArduinoJson) | MIT | `firmware/node_hub` |
+| ThingsBoard Arduino SDK | [thingsboard/thingsboard-client-sdk](https://github.com/thingsboard/thingsboard-client-sdk) | MIT | `firmware/node_hub` (OTA) |
+
+## Use of AI tools
+
+AI tools were used to assist in writing the source code, configuration, documentation and the report. Each member reviewed the AI-assisted work in their own part and is responsible for it. The report appendix contains the same declaration.
+
+## Contributing
+
+Branches, commit messages, issues, pull requests and the secrets policy: see [CONTRIBUTING.md](CONTRIBUTING.md).
