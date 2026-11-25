@@ -1,0 +1,155 @@
+{
+  "id": "abcb2e0e-7aa4-471f-8adf-f2a66780e97b",
+  "broker": {
+    "host": "127.0.0.1",
+    "port": 1883,
+    "clientId": "garden_tb_gateway",
+    "version": 5,
+    "maxMessageNumberPerWorker": 10,
+    "maxNumberOfWorkers": 100,
+    "cleanSession": true,
+    "cleanStart": true,
+    "sessionExpiryInterval": 0,
+    "security": {
+      "type": "anonymous"
+    }
+  },
+  "mapping": [
+    {
+      "topicFilter": "garden/node_garden/telemetry",
+      "subscriptionQos": 1,
+      "converter": {
+        "type": "json",
+        "deviceInfo": {
+          "deviceNameExpressionSource": "constant",
+          "deviceNameExpression": "garden-node",
+          "deviceProfileExpressionSource": "constant",
+          "deviceProfileExpression": "garden-node"
+        },
+        "sendDataOnlyOnChange": false,
+        "timeout": 60000,
+        "attributes": [],
+        "timeseries": [
+          { "type": "integer", "key": "seq", "value": "${seq}" },
+          { "type": "double", "key": "soil_moisture", "value": "${soil_moisture}" },
+          { "type": "integer", "key": "soil_raw", "value": "${soil_raw}" },
+          { "type": "double", "key": "air_temperature", "value": "${air_temperature}" },
+          { "type": "double", "key": "air_humidity", "value": "${air_humidity}" },
+          { "type": "integer", "key": "ble_seq", "value": "${ble_seq}" },
+          { "type": "integer", "key": "ble_connected", "value": "${ble_connected}" }
+        ]
+      }
+    },
+    {
+      "topicFilter": "garden/node_hub/availability",
+      "subscriptionQos": 1,
+      "converter": {
+        "type": "bytes",
+        "deviceInfo": {
+          "deviceNameExpressionSource": "constant",
+          "deviceNameExpression": "garden-node",
+          "deviceProfileExpressionSource": "constant",
+          "deviceProfileExpression": "garden-node"
+        },
+        "timeout": 60000,
+        "attributes": [
+          { "type": "raw", "key": "node_hub_status", "value": "[:]" }
+        ],
+        "timeseries": []
+      }
+    },
+    {
+      "topicFilter": "stat/garden_relay/POWER1",
+      "subscriptionQos": 1,
+      "converter": {
+        "type": "bytes",
+        "deviceInfo": {
+          "deviceNameExpressionSource": "constant",
+          "deviceNameExpression": "garden-relay",
+          "deviceProfileExpressionSource": "constant",
+          "deviceProfileExpression": "garden-relay"
+        },
+        "timeout": 60000,
+        "attributes": [],
+        "timeseries": [
+          { "type": "raw", "key": "pump", "value": "[:]" }
+        ]
+      }
+    },
+    {
+      "topicFilter": "tele/garden_relay/STATE",
+      "subscriptionQos": 1,
+      "converter": {
+        "type": "json",
+        "deviceInfo": {
+          "deviceNameExpressionSource": "constant",
+          "deviceNameExpression": "garden-relay",
+          "deviceProfileExpressionSource": "constant",
+          "deviceProfileExpression": "garden-relay"
+        },
+        "sendDataOnlyOnChange": false,
+        "timeout": 60000,
+        "attributes": [],
+        "timeseries": [
+          { "type": "string", "key": "pump", "value": "${POWER1}" },
+          { "type": "integer", "key": "uptime_s", "value": "${UptimeSec}" },
+          { "type": "integer", "key": "wifi_rssi", "value": "${Wifi.RSSI}" }
+        ]
+      }
+    },
+    {
+      "topicFilter": "tele/garden_relay/LWT",
+      "subscriptionQos": 1,
+      "converter": {
+        "type": "bytes",
+        "deviceInfo": {
+          "deviceNameExpressionSource": "constant",
+          "deviceNameExpression": "garden-relay",
+          "deviceProfileExpressionSource": "constant",
+          "deviceProfileExpression": "garden-relay"
+        },
+        "timeout": 60000,
+        "attributes": [
+          { "type": "raw", "key": "status", "value": "[:]" }
+        ],
+        "timeseries": []
+      }
+    },
+    {
+      "topicFilter": "garden/ai/events",
+      "subscriptionQos": 1,
+      "converter": {
+        "type": "json",
+        "deviceInfo": {
+          "deviceNameExpressionSource": "constant",
+          "deviceNameExpression": "garden-ai",
+          "deviceProfileExpressionSource": "constant",
+          "deviceProfileExpression": "garden-ai"
+        },
+        "sendDataOnlyOnChange": false,
+        "timeout": 60000,
+        "attributes": [],
+        "timeseries": [
+          { "type": "string", "key": "type", "value": "${type}" },
+          { "type": "string", "key": "severity", "value": "${severity}" },
+          { "type": "string", "key": "message", "value": "${message}" }
+        ]
+      }
+    }
+  ],
+  "requestsMapping": {
+    "connectRequests": [],
+    "disconnectRequests": [],
+    "attributeRequests": [],
+    "attributeUpdates": [],
+    "serverSideRpc": [
+      {
+        "type": "oneWay",
+        "deviceNameFilter": "^garden-relay$",
+        "methodFilter": "^setPump$",
+        "requestTopicExpression": "cmnd/garden_relay/POWER1",
+        "valueExpression": "${params}"
+      }
+    ]
+  }
+}
