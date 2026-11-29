@@ -1,0 +1,32 @@
+# Tasmota setup commands for YD-ESP32-C3-4IN4OUT (Smart Mini Garden)
+# Paste each command line ONE AT A TIME into the Tasmota Web UI -> Tools -> Console.
+# Wait for the board to finish applying (and rebooting on step 4) before running the next step.
+
+# 1. Apply GPIO template (relays GPIO4-7, buttons GPIO0,1,8,9) and activate Module 0
+Backlog Template {"NAME":"YD-ESP32-C3-4IN4OUT","GPIO":[32,33,0,0,224,225,226,227,34,35,0,0,0,0,0,0,0,0,0,0,0,0],"FLAG":0,"BASE":1}; Module 0
+
+# 2. Assign relay friendly names (only POWER1 is wired to the pump)
+Backlog FriendlyName1 Pump; FriendlyName2 Spare2; FriendlyName3 Spare3; FriendlyName4 Spare4
+
+# 3. Safety & MQTT retention options:
+#    - PowerOnState 0 : keep all relays OFF after power-up
+#    - PulseTime1 115 : hardware failsafe, auto-OFF after 15 s (115 - 100 = 15 s)
+#    - SetOption1 1   : single button press only (disable multi-press reset/hold actions)
+#    - PowerRetain 1  : retain stat/garden_relay/POWER1 on broker
+Backlog PowerOnState 0; PulseTime1 115; SetOption1 1; PowerRetain 1
+
+# 4. Connect to local Mosquitto broker (replace <PC IP> with the gateway PC fixed IP; board restarts)
+Backlog MqttHost <PC IP>; MqttPort 1883; Topic garden_relay; TelePeriod 60
+
+# 5. Verify saved values after restart (run without parameters)
+Template
+Module
+FriendlyName
+PowerOnState
+PulseTime1
+SetOption1
+PowerRetain
+MqttHost
+MqttPort
+Topic
+TelePeriod

@@ -8,25 +8,89 @@ This folder has no subfolders.
 
 | File | What it is | What it must contain | Elements | Status |
 |---|---|---|---|---|
-| `yd-esp32-c3-4in4out.template.json` | Tasmota template of the board | GPIO map: relays on GPIO4–7, buttons on GPIO0, 1, 8, 9 | T08 | to create |
-| `relay-board-setup.example.txt` | Setup commands as Backlog lines | template, relay names, safety options, MQTT settings, final check; `<PC IP>` placeholder | T08 | to create |
+| [yd-esp32-c3-4in4out.template.json](yd-esp32-c3-4in4out.template.json) | Tasmota template of the board | GPIO map: relays on GPIO4–7, buttons on GPIO0, 1, 8, 9 | T08 | created |
+| [relay-board-setup.example.txt](relay-board-setup.example.txt) | Setup commands as `Backlog` lines | Template, relay names, safety options, MQTT settings, verification checks; `<PC IP>` placeholder | T08 | created |
 
-Relays: POWER1 pump · POWER2–4 spare (nothing connected). Topics in [docs/protocol.md](../docs/protocol.md).
+Relays: `POWER1` = pump · `POWER2–4` = spare (nothing connected). Topics and RPC mapping are defined in [docs/protocol.md](../docs/protocol.md).
 
-## Set up and run
+## Safety Rules (Read Before Touching the Board)
 
-1. Flash Tasmota (ESP32-C3 build) over the **USB-B** port (CH340 – install its driver) with the Tasmota web installer.
-2. Join the board to the 2.4 GHz Wi-Fi from its access point page.
-3. Paste the lines of `relay-board-setup.example.txt` into the Tasmota console, one at a time, with your PC IP.
-4. Smoke test S2: publish `ON` to `cmnd/garden_relay/POWER1` (retain unchecked) → relay 1 clicks, `stat/garden_relay/POWER1` = `ON`, and it returns to `OFF` after 15 s.
+- **Never use `J1`** (the yellow 2-pin terminal): it is the **220 V AC** input. Use low-voltage DC only, and do **not** solder on this board.
+- **Keep the submersible pump under water** whenever it runs to avoid dry-run damage.
+- **Keep `PulseTime1 115` enabled:** it enforces a 15-second hardware failsafe shutoff on `POWER1` regardless of who sent `ON` (CoreIOT RPC, local web UI, LLM assistant, or physical button).
+- **Never commit configuration backups (`*.dmp`):** they contain your Wi-Fi password and are ignored by git.
 
-## Must know
+## Power and Pump Wiring
 
-- **Never use J1** (yellow 2-pin socket): it is the **220 V AC** input. Low-voltage DC only, no soldering on this board.
-- Power: 9–12 V adapter into the DC jack P7 (preferred), or a 5 V USB charger into USB-B **plus jumper P6** (USB-B alone powers the logic only).
-- The schematic names the two USB ports opposite to the vendor readme – always say "USB-A" (native USB of the C3, its VCC feeds the pump) and "USB-B" (CH340, flashing).
-- Pump wiring through an old USB-A cable: red (+5 V) → P1 pin 2 (COM), P1 pin 1 (NO) → pump (+), black → pump (−); **cut and insulate the white and green data wires separately**.
-- The pump must be under water whenever it runs.
-- `PulseTime1 115` switches the pump off after 15 s – the hardware failsafe, keep it.
-- Commands accept `ON` / `OFF` / `TOGGLE` and `true` / `false`, not the string `"true"` with quotes.
-- Configuration backups (`*.dmp`) contain the Wi-Fi password and are ignored by git.
+- **Board power:**
+  - Preferred: plug a **9–12 V DC** adapter into the DC barrel jack **`P7`**.
+  - Alternative: plug a **5 V USB** charger into **`USB-B`** **and install jumper `P6`** (`USB-B` alone only powers the logic circuit, not the relays/pump).
+- **Port naming:** The board schematic labels the two USB ports opposite to the vendor README. Always refer to:
+  - **`USB-A`**: native USB of the ESP32-C3 (its `+5 V` pin supplies the pump).
+  - **`USB-B`**: CH340 USB-to-serial port (used to flash Tasmota).
+- **Pump wiring (using an old USB-A cable plugged into `USB-A`):**
+  1. Red wire (`+5 V`) → **`P1` pin 2 (`COM`)**.
+  2. **`P1` pin 1 (`NO`)** → Pump (`+`).
+  3. Black wire (`GND`) → Pump (`−`).
+  4. **Cut and insulate the white and green data wires separately** (they connect directly to `GPIO18` / `GPIO19`).
+
+## Flashing Tasmota
+
+1. Install the **CH340** USB-to-serial driver on Windows if no COM port appears.
+2. Connect the board via **`USB-B`**.
+3. Open Chrome or Edge and go to [tasmota.github.io/install](https://tasmota.github.io/install/).
+4. Select **Tasmota (ESP32-C3)** → Connect COM port → tick **Erase device** → Install.
+5. After reboot, connect a phone/laptop to the open `tasmota_XXXX` Wi-Fi AP, open `http://192.168.4.1`, and enter the team's **2.4 GHz** Wi-Fi SSID and password.
+6. Note the board's new IP address and record the exact Tasmota version shown at the bottom of the web UI in the root [README.md](../README.md).
+
+## Console Setup
+
+1. Ensure Mosquitto is running on the gateway PC ([gateway/mosquitto/README.md](../gateway/mosquitto/README.md)).
+2. Open `http://<relay_board_ip>` → **Tools → Console**.
+3. Paste each line below **one at a time** (also stored in [relay-board-setup.example.txt](relay-board-setup.example.txt); replace `<PC IP>` with the gateway PC's fixed LAN IP in step 4):
+
+```text
+Backlog Template {"NAME":"YD-ESP32-C3-4IN4OUT","GPIO":[32,33,0,0,224,225,226,227,34,35,0,0,0,0,0,0,0,0,0,0,0,0],"FLAG":0,"BASE":1}; Module 0
+Backlog FriendlyName1 Pump; FriendlyName2 Spare2; FriendlyName3 Spare3; FriendlyName4 Spare4
+Backlog PowerOnState 0; PulseTime1 115; SetOption1 1; PowerRetain 1
+Backlog MqttHost <PC IP>; MqttPort 1883; Topic garden_relay; TelePeriod 60
+```
+
+- `PowerOnState 0`: keeps relays OFF at boot.
+- `PulseTime1 115`: sets 15 s auto-OFF (`>= 112` means `value − 100` seconds).
+- `SetOption1 1`: restricts buttons to single-press only.
+- `PowerRetain 1`: retains `stat/garden_relay/POWER1`.
+- `Topic garden_relay`, `TelePeriod 60`: sets MQTT topic prefix and 60 s state telemetry (board reboots after this line).
+
+4. After reboot, verify each saved setting by running the command names without arguments:
+
+```text
+Template
+Module
+FriendlyName
+PowerOnState
+PulseTime1
+SetOption1
+PowerRetain
+MqttHost
+MqttPort
+Topic
+TelePeriod
+```
+
+## Smoke Test S2 & Evidence
+
+With Mosquitto running on the gateway PC, verify all 3 checks:
+
+- [ ] Publish `ON` (retain **unchecked**) to `cmnd/garden_relay/POWER1` → relay 1 clicks, `stat/garden_relay/POWER1` reports `ON`, and automatically returns to `OFF` after 15 s.
+- [ ] Switch the pump ON/OFF **20–30 times consecutively** → board does **not** brownout/reset (if it resets, power the pump from a separate 5 V USB supply).
+- [ ] `tele/garden_relay/LWT` reports `Online` (retained).
+
+Save evidence in [docs/evidence/](../docs/evidence/):
+- `S2_relay-30-switches_<yyyymmdd>.mp4`
+- `S2_mqtt-stat-power1_<yyyymmdd>.png`
+
+## Must Know
+
+- Tasmota accepts `ON` / `OFF` / `TOGGLE` and `true` / `false` — **not** quoted strings like `"true"`.
+- Commands sent from CoreIOT (`setPump` RPC), the local gateway web UI, or the LLM assistant all publish to `cmnd/garden_relay/POWER1`.
