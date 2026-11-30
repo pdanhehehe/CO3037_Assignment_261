@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#145c42">
+  <title>Vườn thông minh · Gateway cục bộ</title>
+  <style>
+    :root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#18352b;background:#f3f7f2}
+    *{box-sizing:border-box}body{margin:0}main{max-width:980px;margin:auto;padding:28px 18px 48px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+    h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0}.sub{color:#668074;margin-top:5px}
+    .pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 12px;background:#e4eee6;color:#476253;font-size:.9rem;white-space:nowrap}
+    .dot{width:9px;height:9px;border-radius:50%;background:#9ca9a0}.online .dot{background:#20a66a}.offline .dot{background:#d8564e}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+    .card{background:#fff;border:1px solid #e0eae2;border-radius:18px;padding:20px;box-shadow:0 8px 28px #15382809}
+    .metric{min-height:136px}.label{font-size:.9rem;color:#70877a}.value{font-size:2rem;font-weight:750;letter-spacing:-.04em;margin:12px 0 4px}.unit{font-size:.98rem;font-weight:500;color:#73877c}
+    .secondary{color:#789083;font-size:.87rem}.section{margin-top:16px}.section h2{font-size:1.05rem;margin:0 0 14px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .actions{display:flex;gap:10px}.btn{border:0;border-radius:11px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;background:#16754d;color:#fff}
+    .btn:hover{filter:brightness(.95)}.btn:disabled{opacity:.55;cursor:wait}.btn.secondary-btn{background:#f0e9e7;color:#99443d}
+    .meta{color:#71877b;font-size:.9rem;line-height:1.8}.event{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f5;border-radius:10px;padding:12px;margin:0;font: .88rem ui-monospace,Consolas,monospace}
+    #message{min-height:1.4em;color:#a43d36;margin:10px 0 0}.footer{margin-top:18px;color:#74897d;font-size:.86rem}
+    @media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:20px 13px 36px}.card{padding:16px}.value{font-size:1.7rem}}
+    @media(max-width:400px){header{align-items:flex-start;flex-direction:column}.actions{width:100%}.btn{flex:1;padding:11px 12px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Vườn thông minh</h1><div class="sub">Giám sát và điều khiển qua gateway trong mạng nội bộ</div></div>
+    <div id="broker-pill" class="pill"><span class="dot"></span><span id="broker-status">Đang kết nối MQTT…</span></div>
+  </header>
+
+  <section class="grid" aria-label="Số đo mới nhất">
+    <article class="card metric"><div class="label">Độ ẩm đất</div><div class="value"><span id="soil">--</span><span class="unit"> %</span></div><div class="secondary">Raw ADC: <span id="soil-raw">--</span></div></article>
+    <article class="card metric"><div class="label">Nhiệt độ không khí</div><div class="value"><span id="temperature">--</span><span class="unit"> °C</span></div><div class="secondary">Cập nhật: <span id="received-at">chưa có dữ liệu</span></div></article>
+    <article class="card metric"><div class="label">Độ ẩm không khí</div><div class="value"><span id="humidity">--</span><span class="unit"> %RH</span></div><div class="secondary">BLE: <span id="ble-status">--</span></div></article>
+    <article class="card metric"><div class="label">Bơm</div><div class="value" id="pump">--</div><div class="secondary">Relay: <span id="relay-status">--</span></div></article>
+  </section>
+
+  <section class="card section">
+    <div class="row"><div><h2>Điều khiển bơm</h2><div class="meta">Lệnh gửi tới relay POWER1 qua Mosquitto cục bộ.</div></div>
+      <div class="actions"><button id="on-button" class="btn" onclick="setPump('ON')">Bật bơm</button><button id="off-button" class="btn secondary-btn" onclick="setPump('OFF')">Tắt bơm</button></div>
+    </div><p id="message" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card section"><h2>Thiết bị và sự kiện</h2>
+    <div class="meta">node_hub: <strong id="hub-status">--</strong><br>Gói ESP-NOW: <strong id="sequence">--</strong> · BLE sequence: <strong id="ble-sequence">--</strong></div>
+    <h2 style="margin-top:16px">Sự kiện AI gần nhất</h2><pre id="event" class="event">Chưa có sự kiện.</pre>
+  </section>
+  <div class="footer">Tự cập nhật mỗi 3 giây · Dữ liệu và điều khiển dùng broker cục bộ</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function value(v){return v===undefined||v===null?'--':String(v)}
+async function refresh(){
+  try{
+    const response=await fetch('/api/state',{cache:'no-store'});const data=await response.json();const t=data.telemetry||{};
+    $('broker-pill').classList.toggle('online',Boolean(data.broker_connected));$('broker-pill').classList.toggle('offline',!data.broker_connected);
+    $('broker-status').textContent=data.broker_connected?'Broker cục bộ sẵn sàng':'Broker mất kết nối';
+    $('soil').textContent=value(t.soil_moisture);$('soil-raw').textContent=value(t.soil_raw);
+    $('temperature').textContent=value(t.air_temperature);$('humidity').textContent=value(t.air_humidity);
+    $('ble-status').textContent=Number(t.ble_connected)===1?'Đã kết nối':'Mất kết nối / chưa có số đo';
+    $('pump').textContent=value(data.pump);$('relay-status').textContent=value(data.relay_status);
+    $('hub-status').textContent=value(data.node_hub_status);$('sequence').textContent=value(t.seq);$('ble-sequence').textContent=value(t.ble_seq);
+    $('received-at').textContent=data.telemetry_received_at?new Date(data.telemetry_received_at).toLocaleTimeString():'chưa có dữ liệu';
+    $('event').textContent=data.last_event?JSON.stringify(data.last_event,null,2):'Chưa có sự kiện.';
+  }catch(error){$('message').textContent='Không lấy được trạng thái từ gateway.'}
+}
+async function setPump(state){
+  $('message').textContent='Đang gửi lệnh…';$('on-button').disabled=true;$('off-button').disabled=true;
+  try{const response=await fetch('/api/pump',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state})});const body=await response.json();
+    $('message').textContent=response.ok?`Đã gửi lệnh ${state}.`:(body.error||'Không gửi được lệnh.');
+  }catch(error){$('message').textContent='Không kết nối được với dịch vụ web cục bộ.'}
+  finally{$('on-button').disabled=false;$('off-button').disabled=false}
+}
+refresh();setInterval(refresh,3000);
+</script>
+</body>
+</html>
