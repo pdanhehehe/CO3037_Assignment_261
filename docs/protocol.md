@@ -1,7 +1,5 @@
 # Protocol – single source of truth
 
-> **Version 1** – approved by all members in the pull request that introduced it. Changing a device name, topic, data key, UUID or packet field needs a pull request approved by all three members; update this file first, then the code.
-
 Used by: `firmware/common/include/garden_protocol.h`, `gateway/tb-gateway/config/mqtt.json`, `gateway/ai`, `gateway/web`, `gateway/assistant`, `tasmota/`, `coreiot/`.
 
 ## 1. Devices
