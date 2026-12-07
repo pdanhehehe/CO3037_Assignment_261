@@ -1,7 +1,5 @@
 # Protocol – single source of truth
 
-> **DRAFT** – not yet approved by the whole team. Changing a device name, topic, data key, UUID or packet field defined here needs the agreement of all members; update this file first, then the code.
-
 Used by: `firmware/common/include/garden_protocol.h`, `gateway/tb-gateway/config/mqtt.json`, `gateway/ai`, `gateway/web`, `gateway/assistant`, `tasmota/`, `coreiot/`.
 
 ## 1. Devices
@@ -65,7 +63,7 @@ The client reconnects by itself. Gaps in `seq` are measurement data (BLE loss).
 | 18 | `ble_seq` | uint16 | last `seq` received over BLE |
 | 20 | `ble_connected` | uint8 | `1` if the BLE link is up |
 
-A missing value is sent as `NAN`. Gaps in `seq` are measurement data (ESP-NOW loss).
+A missing value is sent as `NAN` in this binary packet only. In every JSON payload (MQTT, HTTP) a missing value is omitted, never `NaN`: `NaN` is not valid JSON and CoreIOT stores it as the string `nan`. Gaps in `seq` are measurement data (ESP-NOW loss).
 
 ## 4. Local MQTT topics
 
@@ -75,11 +73,13 @@ Broker: Mosquitto on the gateway PC, port 1883.
 |---|---|---|---|---|
 | `garden/node_garden/telemetry` | node_hub | JSON, see below | no | `garden-node` telemetry, same keys; message `ts` used (json converter) |
 | `garden/node_hub/availability` | node_hub (LWT) | `online` / `offline` | yes | `garden-node` attribute `node_hub_status` (bytes converter) |
-| `cmnd/garden_relay/POWER1` | gateway RPC, web UI, assistant | `ON` / `OFF` / `TOGGLE`, `true` / `false` | no | – |
+| `cmnd/garden_relay/POWER1` | gateway RPC, web UI (T10), node_hub web page (T07), assistant | `ON` / `OFF` / `TOGGLE`, `true` / `false` | no | – |
 | `stat/garden_relay/POWER1` | relay board | `ON` / `OFF` | yes (`PowerRetain 1`) | `garden-relay` telemetry `pump` (bytes converter) |
 | `tele/garden_relay/STATE` | relay board | Tasmota JSON, every 60 s | no | `garden-relay` telemetry `pump` (`POWER1`), `uptime_s` (`UptimeSec`), `wifi_rssi` (`Wifi.RSSI`) |
 | `tele/garden_relay/LWT` | relay board | `Online` / `Offline` | yes | `garden-relay` attribute `status` (bytes converter) |
 | `garden/ai/events` | AI service | JSON `{"ts", "type", "severity", "message"}` | no | `garden-ai` telemetry `type`, `severity`, `message` |
+
+The local web UI (T10) and the node_hub web page (T07) send only `ON` / `OFF`; the web UI receives them through `POST /api/pump` with `{"state": "ON"}`.
 
 Telemetry payload from node_hub (keys whose value is `NAN` are omitted):
 
@@ -96,7 +96,7 @@ Gateway connector rules: `connectRequests` and `disconnectRequests` stay empty �
 
 | Relay | Load | Automatic control | Manual control |
 |---|---|---|---|
-| POWER1 | pump | CoreIOT RuleChain: soil moisture below threshold (T12) | dashboard, web UI, assistant, button KEY1 |
+| POWER1 | pump | CoreIOT RuleChain: soil moisture below threshold (T12) | dashboard, web UI, node_hub web page, assistant, button KEY1 |
 | POWER2–4 | spare (nothing connected) | – | – |
 
 `PulseTime1 115` on the relay board switches the pump off after 15 s whatever the sender: it is the hardware failsafe and stays on.
@@ -118,8 +118,8 @@ Example request: `{"method": "setPump", "params": true}` → payload `true` on `
 | Topic | Current proposal | Status |
 |---|---|---|
 | Soil sensor calibration | `SOIL_RAW_DRY 3500`, `SOIL_RAW_WET 1400`, measured on the real sensor | open |
-| Sampling intervals | node_garden 10 s, node_ble 5 s | open |
-| Telemetry `ts` before NTP sync | omit `ts`; the gateway then uses the arrival time | open |
+| Sampling intervals | node_garden 10 s, node_ble 5 s | decided |
+| Telemetry `ts` before NTP sync | omit `ts`; the gateway then uses the arrival time | decided |
 | Broker password | none during development; if enabled, never written into the committed `mqtt.json` | open |
 | Shared attributes for T15 | moisture threshold, pump run time | open |
 | N01 LLM provider | Gemini API or Ollama | open |
