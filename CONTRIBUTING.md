@@ -58,7 +58,7 @@ Never commit Wi-Fi passwords, CoreIOT access tokens, broker passwords, API keys 
   | `gateway/tb-gateway/config/tb_gateway.example.json` | `gateway/tb-gateway/config/tb_gateway.json` |
 
 - Run `git status` before every commit and check that no real config file is listed.
-- Exports from CoreIOT must not contain tokens; the Telegram bot token is replaced with `TELEGRAM_BOT_TOKEN`.
+- Exports from CoreIOT must not contain tokens; the Discord webhook URL (it contains a token) is kept in a CoreIOT server attribute, never in the export.
 - **If a secret was committed:** regenerate it at once (new CoreIOT token, new Wi-Fi password, new bot token) and tell the team. Removing it from the history is not enough – it is already public on GitHub.
 
 ## 7. Firmware versions

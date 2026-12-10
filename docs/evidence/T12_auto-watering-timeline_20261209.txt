@@ -1,0 +1,30 @@
+T12 automatic watering - timeline read from CoreIOT telemetry, 2026-12-09 (UTC+7)
+Source: garden-node soil_moisture and garden-relay pump time series (REST API of app.coreiot.io).
+Input: simulator (one soil value every 30 s, falling 1 %/step). Rule chain "Garden":
+moisture_threshold = 35 %, watering_cooldown_s = 300. Tasmota PulseTime1 115 -> pump OFF after 15 s.
+The window 19:09-19:16 is left out: manual switch tests from the dashboard and a simulator restart.
+
+Cycle 1 - below threshold, then cooldown
+19:02:59 soil 24.0
+19:03:29 soil 23.0
+19:03:30 pump ON    <- rule chain sends setPump (true); last_watering_ts saved
+19:03:45 pump OFF   <- PulseTime1 (15 s)
+19:04:00 soil 22.0  (no RPC: within the 300 s cooldown)
+19:04:30 soil 21.0  (no RPC)
+...                 (19:05:00-19:08:01, soil 20 -> 14, no RPC)
+19:08:31 soil 13.0
+19:08:31 pump ON    <- 301 s after the last watering: next RPC
+
+Cycle 2 - crossing the threshold
+19:17:51 soil 36.0
+19:18:22 soil 35.0  (not below 35: no RPC)
+19:18:52 soil 34.0
+19:18:52 pump ON    <- first value below the threshold
+19:19:08 pump OFF   <- PulseTime1
+19:19:23 soil 33.0  (no RPC)
+...                 (19:19:53-19:23:23, soil 32 -> 25, no RPC)
+19:23:53 soil 24.0
+19:23:54 pump ON    <- 302 s after the last watering
+19:24:09 pump OFF
+
+Server attribute after the run: last_watering_ts = 2026-12-09 19:23:53

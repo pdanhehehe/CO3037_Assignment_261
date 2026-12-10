@@ -1,0 +1,25 @@
+# T15 remote configuration test - 2026-12-09
+# CoreIOT: shared attributes 'active_connectors' and 'Local Mosquitto' of garden-gateway updated at 19:09:33
+# (broker.maxMessageNumberPerWorker 10 -> 20). Local gateway: ThingsBoard IoT Gateway 3.8.6.
+
+## gateway/tb-gateway/logs/service.log
+2026-12-09 19:09:21.826 - |INFO| - [tb_gateway_service.py] - tb_gateway_service - __init_and_start_regular_connector - 1067 - Cannot find separated report strategy for connector 'Local Mosquitto'. The main report strategy will be used as a connector report strategy.
+2026-12-09 19:09:33.900 - |INFO| - [tb_gateway_remote_configurator.py] - tb_gateway_remote_configurator - _process_config_request - 256 - Requested remote configuration received, keys: ['active_connectors', 'Local Mosquitto']
+2026-12-09 19:09:33.915 - |INFO| - [tb_gateway_service.py] - tb_gateway_service - __init_and_start_regular_connector - 1067 - Cannot find separated report strategy for connector 'Local Mosquitto'. The main report strategy will be used as a connector report strategy.
+2026-12-09 19:09:34.428 - |INFO| - [tb_gateway_remote_configurator.py] - tb_gateway_remote_configurator - _process_config_request - 258 - Remote configuration received, key: ['Local Mosquitto']
+
+## git diff gateway/tb-gateway/config/mqtt.json (written by the gateway)
+diff --git a/gateway/tb-gateway/config/mqtt.json b/gateway/tb-gateway/config/mqtt.json
+index bbf6abc..2455096 100644
+--- a/gateway/tb-gateway/config/mqtt.json
++++ b/gateway/tb-gateway/config/mqtt.json
+@@ -6,5 +6,5 @@
+     "clientId": "garden_tb_gateway",
+     "version": 5,
+-    "maxMessageNumberPerWorker": 10,
++    "maxMessageNumberPerWorker": 20,
+     "maxNumberOfWorkers": 100,
+     "cleanSession": true,
+@@ -31,11 +31,39 @@
+         "attributes": [],
+         "timeseries": [

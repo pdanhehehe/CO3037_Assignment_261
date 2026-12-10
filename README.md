@@ -19,7 +19,7 @@ Course project for **CO3037 – Internet of Things**, Ho Chi Minh City Universit
 
 ## Overview
 
-A small garden bed is monitored and watered automatically. A soil moisture node and an air temperature/humidity node send readings over BLE and ESP-NOW to a hub board, which forwards them over Wi-Fi/MQTT to a local IoT gateway on a PC. The gateway (ThingsBoard IoT Gateway) synchronizes all devices with the CoreIOT platform, where a dashboard, a RuleChain for automatic watering and Telegram alerts run. A Tasmota relay board switches the pump. The gateway PC also hosts a local web UI, an AI event detector and an LLM assistant, so the garden can be monitored and controlled without Internet access. The hub also connects directly to CoreIOT for OTA firmware updates.
+A small garden bed is monitored and watered automatically. A soil moisture node and an air temperature/humidity node send readings over BLE and ESP-NOW to a hub board, which forwards them over Wi-Fi/MQTT to a local IoT gateway on a PC. The gateway (ThingsBoard IoT Gateway) synchronizes all devices with the CoreIOT platform, where a dashboard, a RuleChain for automatic watering and Discord alerts run. A Tasmota relay board switches the pump. The gateway PC also hosts a local web UI, an AI event detector and an LLM assistant, so the garden can be monitored and controlled without Internet access. The hub also connects directly to CoreIOT for OTA firmware updates.
 
 ```
  node_ble ──BLE──► node_garden ──ESP-NOW──► node_hub ──────────── MQTT (OTA) ──────────────┐
@@ -28,7 +28,7 @@ A small garden bed is monitored and watered automatically. A soil moisture node 
                                              ▼                                    ┌─────────────────┐
  relay board ◄──MQTT──► Mosquitto ◄──► ThingsBoard IoT Gateway ◄──MQTT Gateway──► │     CoreIOT     │
  (Tasmota: pump)        (gateway PC)    web UI · AI · assistant        API        │ dashboard, rules│
-                                                                                  │ Telegram, OTA   │
+                                                                                  │ Discord, OTA    │
                                                                                   └─────────────────┘
 ```
 
@@ -45,7 +45,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done with evidence in `docs/e
 | T10 | Local monitoring and control UI | `gateway/web` | Core | ⬜ |
 | T11 | CoreIOT template and dashboard | `coreiot/` | Core | ⬜ |
 | T12 | RuleChain: automatic watering | `coreiot/` | Core | ⬜ |
-| T13 | Threshold alerts via Telegram | `coreiot/` | Core | ⬜ |
+| T13 | Threshold alerts via Discord | `coreiot/` | Core | ⬜ |
 | T15 | CoreIOT gateway synchronized with the local gateway | `gateway/tb-gateway`, `coreiot/` | Core | ⬜ |
 | T14 | OTA firmware update through CoreIOT | `firmware/node_hub`, `coreiot/` | Backup | ⬜ |
 | T07 | Web server on the device | `firmware/node_hub` | Backup | ⬜ |
