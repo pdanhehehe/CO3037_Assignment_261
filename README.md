@@ -45,7 +45,7 @@ Status: ⬜ not started · 🟨 in progress (works with the simulator `sim_garde
 | T10 | Local monitoring and control UI | `gateway/web` | Core | ⬜ |
 | T11 | CoreIOT template and dashboard | `coreiot/` | Core | 🟨 |
 | T12 | RuleChain: automatic watering | `coreiot/` | Core | 🟨 |
-| T13 | Threshold alerts via Discord | `coreiot/` | Core | ⬜ |
+| T13 | Threshold alerts via Discord | `coreiot/` | Core | 🟨 |
 | T15 | CoreIOT gateway synchronized with the local gateway | `gateway/tb-gateway`, `coreiot/` | Core | 🟨 |
 | T14 | OTA firmware update through CoreIOT | `firmware/node_hub`, `coreiot/` | Backup | ⬜ |
 | T07 | Web server on the device | `firmware/node_hub` | Backup | ⬜ |

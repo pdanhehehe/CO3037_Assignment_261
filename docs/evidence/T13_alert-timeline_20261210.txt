@@ -1,0 +1,16 @@
+T13 threshold alert through a Discord webhook - test on 10/12/2026 (times in UTC+7)
+Setup: simulator sim_garden -> Mosquitto -> ThingsBoard IoT Gateway 3.8.6 -> CoreIOT rule chain "Garden"
+       (alert branch: Alert settings -> Alert state changed? -> Discord body -> Discord webhook)
+Server attributes of garden-node: alert_threshold, alert_low, discord_webhook_url (value not shown)
+Soil moisture from the simulator stayed at 5.0 % during the test.
+
+10:56:03  alert_threshold set to 4    (5.0 % is no longer below the threshold)
+10:56:22  telemetry soil_moisture 5.0 -> alert_low false
+10:56:23.245  Discord message: "Garden OK: soil moisture back to 5.0%."
+10:56:53  alert_threshold set to 25
+10:57:22.536  telemetry soil_moisture 5.0 (ts of the stored value)
+10:57:23.210  alert_low true
+10:57:23.404  Discord message: "Garden alert: soil moisture 5.0% is below 25.0%."
+
+Latency telemetry -> Discord message: 0.87 s (alert), about 1 s (back to OK).
+Later readings at 5.0 % (10:57:52, 10:58:22) sent no further message: an alert is sent only when the alert state changes.
