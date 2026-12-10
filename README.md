@@ -49,9 +49,9 @@ Status: ⬜ not started · 🟨 implemented, test on the real devices pending (g
 | T15 | CoreIOT gateway synchronized with the local gateway | `gateway/tb-gateway`, `coreiot/` | Core | 🟨 |
 | T14 | OTA firmware update through CoreIOT | `firmware/node_hub`, `coreiot/` | Backup | 🟨 |
 | T07 | Web server on the device | `firmware/node_hub` | Backup | 🟨 |
-| T09 | AI on the gateway (event detection) | `gateway/ai` | Backup | ⬜ |
-| T03 | Sensor reaches another device over BLE | `firmware/node_ble` → `firmware/node_garden` | Extra | ⬜ |
-| N01 | LLM virtual assistant | `gateway/assistant` | Extra | ⬜ |
+| T09 | AI on the gateway (event detection) | `gateway/ai` | Backup | 🟨 |
+| T03 | Sensor reaches another device over BLE | `firmware/node_ble` → `firmware/node_garden` | Extra | 🟨 |
+| N01 | LLM virtual assistant | `gateway/assistant` | Extra | 🟨 |
 
 ## 6.1. Repository Link and Directory Structure
 
