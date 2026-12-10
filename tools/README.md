@@ -18,7 +18,7 @@ Planned metrics:
 | BLE link: loss and reconnection time | gaps in `ble_seq`, `ble_connected` |
 | Soil sensor stability | `soil_raw` spread at constant moisture |
 | OTA update time | node_hub serial log |
-| Alert time | threshold crossing vs. Telegram message |
+| Alert time | threshold crossing vs. Discord message |
 | Offline buffering | gateway restart / Internet loss, data gaps on CoreIOT |
 
 ## Set up and run
