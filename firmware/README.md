@@ -6,10 +6,10 @@ Technology elements: T03, T06, T07, T14 · Report sections: 3.1, 3.2, 3.3, 3.6.3
 
 | Folder | What it is | What it must contain | Elements | Status |
 |---|---|---|---|---|
-| `common/` | Shared definitions included by all three projects | `include/garden_protocol.h`: BLE name and UUIDs, `ble_air_t`, `garden_packet_t`, `static_assert` on their sizes | T03, T06 | to create |
+| `common/` | Shared definitions included by all three projects | `include/garden_protocol.h`: BLE name and UUIDs, `ble_air_t`, `garden_packet_t`, `static_assert` on their sizes | T03, T06 | T06 packet definition added; BLE definition remains to add |
 | `node_ble/` | DHT20 → BLE GATT server | PlatformIO project (see below); library `robtillaart/DHT20 @ ^0.3.1` | T03 | to create |
 | `node_garden/` | Soil sensor, BLE client, ESP-NOW sender | PlatformIO project (see below) | T03, T06 | to create |
-| `node_hub/` | ESP-NOW receiver, web server, MQTT bridge, OTA | PlatformIO project (see below) | T06, T07, T14 | to create |
+| `node_hub/` | ESP-NOW receiver, web server, MQTT bridge, OTA | PlatformIO project (see below) | T06, T07, T14 | implemented; board and CoreIOT verification pending |
 
 Every `node_*` project contains:
 

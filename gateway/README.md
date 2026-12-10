@@ -9,7 +9,7 @@ Technology elements: T08, T09, T10, T15, N01 · Report sections: 2.3.3, 3.4, 3.5
 | `mosquitto/` | Local MQTT broker configuration | `mosquitto.conf` (listener 1883 on all interfaces, anonymous during development) | T08 | to create |
 | `tb-gateway/` | ThingsBoard IoT Gateway 3.8.6 configuration | `config/tb_gateway.example.json`, `config/mqtt.json`, `config/logs.json`, `logs/.gitkeep`, `samples/` | T08, T15 | to create |
 | `ai/` | Event detection service | `anomaly_service.py`, `requirements.txt` | T09 | to create |
-| `web/` | Local monitoring and control UI (Flask) | `app.py`, `requirements.txt` | T10 | to create |
+| `web/` | Local monitoring and control UI (Flask) | `app.py`, `requirements.txt` | T10 | implemented; broker/device verification pending |
 | `assistant/` | LLM assistant with function calling | `assistant.py`, `requirements.txt` | N01 | to create |
 
 File in this folder: `.env.example` (to create) – broker address, web port, LLM and Telegram keys for `ai`, `web` and `assistant`; copy it to `.env`.
