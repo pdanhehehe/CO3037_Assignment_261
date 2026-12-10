@@ -41,7 +41,7 @@ _state: dict[str, Any] = {
 
 
 def _mqtt_connected(client: mqtt.Client, userdata: Any, flags: Any, reason_code: Any, properties: Any = None) -> None:
-    connected = int(reason_code) == 0
+    connected = reason_code == 0
     with _lock:
         _state["mqtt_connected"] = connected
     if not connected:
@@ -55,7 +55,7 @@ def _mqtt_connected(client: mqtt.Client, userdata: Any, flags: Any, reason_code:
 def _mqtt_disconnected(client: mqtt.Client, userdata: Any, disconnect_flags: Any, reason_code: Any, properties: Any = None) -> None:
     with _lock:
         _state["mqtt_connected"] = False
-    if int(reason_code) != 0:
+    if reason_code != 0:
         LOG.warning("MQTT disconnected: %s", reason_code)
 
 
@@ -139,7 +139,7 @@ def _start_mqtt() -> None:
         try:
             MQTT_CLIENT.connect(BROKER_HOST, BROKER_PORT, MQTT_KEEPALIVE)
             MQTT_CLIENT.loop_forever(retry_first_connection=True)
-        except (OSError, mqtt.MQTTException) as exc:
+        except (OSError, ConnectionError) as exc:
             LOG.warning("MQTT unavailable (%s); retrying in 3 seconds", exc)
             time.sleep(3)
 

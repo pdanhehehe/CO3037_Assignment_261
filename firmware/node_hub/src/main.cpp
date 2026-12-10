@@ -63,7 +63,7 @@ void onEspNowReceive(const uint8_t *mac, const uint8_t *data, int length) {
   ReceivedPacket received{};
   memcpy(&received.packet, data, sizeof(received.packet));
   if (received.packet.version != GARDEN_PROTOCOL_VERSION ||
-      received.packet.node_id != GARDEN_NODE_ID) return;
+      received.packet.node_id != GARDEN_NODE_ID_GARDEN) return;
   if (strlen(NODE_GARDEN_MAC) == 17) {
     uint8_t expected[6]{};
     if (sscanf(NODE_GARDEN_MAC, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx", &expected[0], &expected[1],
@@ -141,10 +141,10 @@ String makeStatusJson() {
   return result;
 }
 
-const char HUB_PAGE[] PROGMEM = R"HTML(<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Garden node hub</title><style>
+const char HUB_PAGE[] PROGMEM = R"HTML(<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Garden node hub</title><style>
 *{box-sizing:border-box}body{margin:0;background:#0b1320;color:#e9f1eb;font:16px system-ui,sans-serif}.wrap{max-width:850px;margin:auto;padding:28px 18px}.head,.card{background:#111d2b;border:1px solid #24394a;border-radius:18px;padding:22px;margin-bottom:16px}.head{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:1.5rem;margin:0 0 6px}.muted{color:#9db0bf}.dot{color:#57d69a}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.metric{background:#172637;border-radius:13px;padding:16px}.metric span{display:block;color:#9db0bf;font-size:.85rem}.metric b{font-size:1.4rem}.actions{display:flex;gap:10px;margin-top:14px}.actions button{flex:1;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:1rem;cursor:pointer}.on{background:#57d69a;color:#10231b}.off{background:#e9f1eb;color:#12202d}#notice{min-height:1.2em;color:#f0c879}@media(max-width:500px){.head{align-items:flex-start;flex-direction:column}}
-</style></head><body><main class="wrap"><section class="head"><div><h1>Smart Mini Garden · Node Hub</h1><div class="muted">Theo dõi ESP-NOW và điều khiển máy bơm</div></div><div><span class="dot">●</span> <span id="online">Đang tải...</span></div></section><section class="card"><div class="grid"><div class="metric"><span>Độ ẩm đất</span><b id="soil">--</b></div><div class="metric"><span>Nhiệt độ không khí</span><b id="temp">--</b></div><div class="metric"><span>Độ ẩm không khí</span><b id="humidity">--</b></div><div class="metric"><span>BLE</span><b id="ble">--</b></div></div></section><section class="card"><h2>Máy bơm · POWER1</h2><div>Trạng thái: <b id="pump">unknown</b></div><div class="actions"><button class="on" onclick="setPump('ON')">BẬT</button><button class="off" onclick="setPump('OFF')">TẮT</button></div><p id="notice" class="muted"></p></section><section class="card muted">Lần nhận gói gần nhất · seq <b id="seq">--</b> · Wi-Fi <b id="ip">--</b> · MQTT <b id="mqtt">--</b></section></main><script>
-const val=(v,suffix='')=>v===null||v===undefined?'--':`${v}${suffix}`;async function refresh(){try{const r=await fetch('/api/status',{cache:'no-store'});const d=await r.json();online.textContent=d.online?'node-hub online':'mất Wi-Fi';soil.textContent=val(d.soil_moisture,'%');temp.textContent=val(d.air_temperature,' °C');humidity.textContent=val(d.air_humidity,'% RH');ble.textContent=d.ble_connected?'Kết nối':'Mất kết nối';pump.textContent=d.pump||'unknown';seq.textContent=val(d.seq);ip.textContent=d.ip||'--';mqtt.textContent=d.mqtt_connected?'kết nối':'mất kết nối'}catch{online.textContent='không đọc được trạng thái'}}async function setPump(state){notice.textContent='Đang gửi lệnh...';try{const r=await fetch('/api/pump',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state})});const d=await r.json();notice.textContent=d.ok?'Đã gửi lệnh; trạng thái sẽ cập nhật từ relay.':(d.error||'Gửi lệnh thất bại')}catch{notice.textContent='Không kết nối được node-hub'}}refresh();setInterval(refresh,2000);
+</style></head><body><main class="wrap"><section class="head"><div><h1>Smart Mini Garden · Node Hub</h1><div class="muted">ESP-NOW monitoring and pump control</div></div><div><span class="dot">●</span> <span id="online">Loading...</span></div></section><section class="card"><div class="grid"><div class="metric"><span>Soil moisture</span><b id="soil">--</b></div><div class="metric"><span>Air temperature</span><b id="temp">--</b></div><div class="metric"><span>Air humidity</span><b id="humidity">--</b></div><div class="metric"><span>BLE</span><b id="ble">--</b></div></div></section><section class="card"><h2>Pump · POWER1</h2><div>State: <b id="pump">unknown</b></div><div class="actions"><button class="on" onclick="setPump('ON')">ON</button><button class="off" onclick="setPump('OFF')">OFF</button></div><p id="notice" class="muted"></p></section><section class="card muted">Last packet · seq <b id="seq">--</b> · Wi-Fi <b id="ip">--</b> · MQTT <b id="mqtt">--</b></section></main><script>
+const val=(v,suffix='')=>v===null||v===undefined?'--':`${v}${suffix}`;async function refresh(){try{const r=await fetch('/api/status',{cache:'no-store'});const d=await r.json();online.textContent=d.online?'node-hub online':'Wi-Fi lost';soil.textContent=val(d.soil_moisture,'%');temp.textContent=val(d.air_temperature,' °C');humidity.textContent=val(d.air_humidity,'% RH');ble.textContent=d.ble_connected?'Connected':'Disconnected';pump.textContent=d.pump||'unknown';seq.textContent=val(d.seq);ip.textContent=d.ip||'--';mqtt.textContent=d.mqtt_connected?'connected':'disconnected'}catch{online.textContent='cannot read status'}}async function setPump(state){notice.textContent='Sending command...';try{const r=await fetch('/api/pump',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state})});const d=await r.json();notice.textContent=d.ok?'Command sent; the state will update from the relay.':(d.error||'Command failed')}catch{notice.textContent='Cannot reach node-hub'}}refresh();setInterval(refresh,2000);
 </script></body></html>)HTML";
 
 void configureWebServer() {
@@ -164,7 +164,7 @@ void configureWebServer() {
     const bool sent = validState && publishPumpCommand(state);
     StaticJsonDocument<128> result;
     result["ok"] = sent;
-    if (!sent) result["error"] = !validState ? "Chỉ chấp nhận ON hoặc OFF" : "MQTT chưa kết nối";
+    if (!sent) result["error"] = !validState ? "state must be ON or OFF" : "MQTT broker not connected";
     String body;
     serializeJson(result, body);
     webServer.send(sent ? 202 : (!validState ? 400 : 503), "application/json", body);
@@ -250,7 +250,7 @@ void setup() {
 
   localMqtt.setServer(MQTT_BROKER_HOST, MQTT_BROKER_PORT);
   localMqtt.setCallback(onMqttMessage);
-  localMqtt.setBufferSize(512);
+  localMqtt.setBufferSize(512, 512);
   configureWebServer();
   webServer.begin();
   if (MDNS.begin("node-hub")) MDNS.addService("http", "tcp", WEB_PORT);

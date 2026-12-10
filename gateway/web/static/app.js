@@ -14,20 +14,20 @@ async function loadStatus() {
     const telemetry = state.telemetry || {};
     const hubOnline = state.node_hub_status === "online";
 
-    setConnection(state.mqtt_connected && hubOnline, state.mqtt_connected ? (hubOnline ? "Đang hoạt động" : "Hub chưa online") : "Mất kết nối MQTT");
+    setConnection(state.mqtt_connected && hubOnline, state.mqtt_connected ? (hubOnline ? "Online" : "Hub offline") : "MQTT disconnected");
     byId("soil").textContent = display(telemetry.soil_moisture, "%");
     byId("temperature").textContent = display(telemetry.air_temperature, " °C");
     byId("humidity").textContent = display(telemetry.air_humidity, "%");
-    byId("ble").textContent = telemetry.ble_connected === 1 ? "Đã kết nối" : telemetry.ble_connected === 0 ? "Mất kết nối" : "--";
+    byId("ble").textContent = telemetry.ble_connected === 1 ? "Connected" : telemetry.ble_connected === 0 ? "Disconnected" : "--";
     byId("ble-seq").textContent = `ble_seq · ${display(telemetry.ble_seq)}`;
     byId("pump").textContent = state.pump || "unknown";
     byId("hub-status").textContent = state.node_hub_status || "unknown";
     byId("seq").textContent = display(telemetry.seq);
     byId("mqtt-status").textContent = state.mqtt_connected ? "connected" : "disconnected";
-    byId("updated").textContent = state.last_message_at ? `Cập nhật ${new Date(state.last_message_at).toLocaleTimeString()}` : "Đang chờ telemetry";
-    byId("last-seen").textContent = state.last_message_at ? `Nhận gần nhất ${new Date(state.last_message_at).toLocaleTimeString()}` : "";
+    byId("updated").textContent = state.last_message_at ? `Updated ${new Date(state.last_message_at).toLocaleTimeString()}` : "Waiting for telemetry";
+    byId("last-seen").textContent = state.last_message_at ? `Last message ${new Date(state.last_message_at).toLocaleTimeString()}` : "";
   } catch {
-    setConnection(false, "Không đọc được trạng thái");
+    setConnection(false, "Cannot read status");
   }
 }
 
@@ -36,7 +36,7 @@ async function setPump(state) {
   const message = byId("message");
   buttons.forEach((button) => { button.disabled = true; });
   message.className = "message";
-  message.textContent = "Đang gửi lệnh…";
+  message.textContent = "Sending command…";
   try {
     const response = await fetch("/api/pump", {
       method: "POST",
@@ -44,12 +44,12 @@ async function setPump(state) {
       body: JSON.stringify({ state }),
     });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Không gửi được lệnh");
+    if (!response.ok) throw new Error(result.error || "Command could not be sent");
     message.className = "message success";
-    message.textContent = `Đã gửi lệnh ${state}; chờ relay xác nhận trạng thái.`;
+    message.textContent = `Command ${state} sent; waiting for the relay to confirm.`;
   } catch (error) {
     message.className = "message error";
-    message.textContent = error.message || "Không kết nối được tới máy chủ.";
+    message.textContent = error.message || "Cannot reach the server.";
   } finally {
     buttons.forEach((button) => { button.disabled = false; });
   }

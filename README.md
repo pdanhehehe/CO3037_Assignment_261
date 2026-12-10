@@ -36,7 +36,7 @@ Names, packets, topics and RPC methods are defined in [docs/protocol.md](docs/pr
 
 ## Technology elements
 
-Status: ⬜ not started · 🟨 implementation in progress, device test pending · ✅ done with evidence in `docs/evidence/`
+Status: ⬜ not started · 🟨 implemented, test on the real devices pending (gateway and CoreIOT parts verified with the simulator `sim_garden`) · ✅ done with evidence in `docs/evidence/`
 
 | ID | Element | Where | Priority | Status |
 |---|---|---|---|---|
