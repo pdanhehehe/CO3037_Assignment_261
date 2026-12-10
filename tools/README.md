@@ -6,7 +6,7 @@ Technology elements: T03, T06, T13, T14 (measured) · Report sections: Chapter 4
 
 | Folder | What it is | What it must contain | Elements | Status |
 |---|---|---|---|---|
-| `measure/` | Measurement scripts | one script per metric, `results/*.csv` with the raw data (committed) | T03, T06, T13, T14 | to create |
+| `measure/` | Measurement scripts | one script per metric, `results/*.csv` with the raw data (committed) | T03, T06, T13, T14 | implemented; measurements pending |
 
 Planned metrics:
 
