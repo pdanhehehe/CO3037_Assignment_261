@@ -1,0 +1,15 @@
+# T15 device state synchronization test - 2026-12-09 (simulated node_hub and relay board)
+
+19:08:33  simulator stopped (no more MQTT messages from node_hub / relay board)
+19:11:22  last activity of garden-node and garden-relay on the gateway (connector restart re-delivered retained messages)
+19:13:30  ThingsBoard IoT Gateway removed both devices from config/connected_devices.json ({}),
+          i.e. sent "disconnect" for them after checkDeviceInactivity = 120 s (mqtt.json)
+19:15:5x  CoreIOT server attribute inactivityTimeout = 150000 ms set on garden-node and garden-relay,
+          so the CoreIOT state follows the gateway timeout instead of the 600 s default
+19:16:01  CoreIOT marks both devices inactive (inactivityAlarmTime) -> screenshot T15_inactive-after-120s_20261209.png
+19:16:21  simulator restarted -> first message reconnects both devices through the gateway
+          -> screenshot T15_active-again_20261209.png (Devices Active | Inactive = 2 | 0)
+
+Note: retained messages (stat/garden_relay/POWER1, tele/garden_relay/LWT, garden/node_hub/availability)
+are re-delivered whenever the MQTT connector restarts, so a device can look active for one more
+timeout period after a gateway or connector restart.
