@@ -36,19 +36,19 @@ Names, packets, topics and RPC methods are defined in [docs/protocol.md](docs/pr
 
 ## Technology elements
 
-Status: ⬜ not started · 🟨 in progress (works with the simulator `sim_garden`, real hardware pending) · ✅ done with evidence in `docs/evidence/`
+Status: ⬜ not started · 🟨 implemented, test on the real devices pending (gateway and CoreIOT parts verified with the simulator `sim_garden`) · ✅ done with evidence in `docs/evidence/`
 
 | ID | Element | Where | Priority | Status |
 |---|---|---|---|---|
-| T06 | ESP-NOW communication | `firmware/node_garden` → `firmware/node_hub` | Core | ⬜ |
+| T06 | ESP-NOW communication | `firmware/node_garden` → `firmware/node_hub` | Core | 🟨 |
 | T08 | IoT Gateway on the PC | `gateway/mosquitto`, `gateway/tb-gateway` | Core | 🟨 |
-| T10 | Local monitoring and control UI | `gateway/web` | Core | ⬜ |
+| T10 | Local monitoring and control UI | `gateway/web` | Core | 🟨 |
 | T11 | CoreIOT template and dashboard | `coreiot/` | Core | 🟨 |
 | T12 | RuleChain: automatic watering | `coreiot/` | Core | 🟨 |
 | T13 | Threshold alerts via Discord | `coreiot/` | Core | 🟨 |
 | T15 | CoreIOT gateway synchronized with the local gateway | `gateway/tb-gateway`, `coreiot/` | Core | 🟨 |
-| T14 | OTA firmware update through CoreIOT | `firmware/node_hub`, `coreiot/` | Backup | ⬜ |
-| T07 | Web server on the device | `firmware/node_hub` | Backup | ⬜ |
+| T14 | OTA firmware update through CoreIOT | `firmware/node_hub`, `coreiot/` | Backup | 🟨 |
+| T07 | Web server on the device | `firmware/node_hub` | Backup | 🟨 |
 | T09 | AI on the gateway (event detection) | `gateway/ai` | Backup | ⬜ |
 | T03 | Sensor reaches another device over BLE | `firmware/node_ble` → `firmware/node_garden` | Extra | ⬜ |
 | N01 | LLM virtual assistant | `gateway/assistant` | Extra | ⬜ |
