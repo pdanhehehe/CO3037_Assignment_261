@@ -1,5 +1,8 @@
 #include <Arduino.h>
 #include <WiFi.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+#include <math.h>
 
 #if __has_include("config.h")
 #include "config.h"
@@ -7,57 +10,41 @@
 #error "Copy include/config.example.h to include/config.h"
 #endif
 
+#include "espnow_tx.h"
+#include "garden_protocol.h"
+#include "soil_sensor.h"
 #include "version.h"
 
 namespace {
 
-String g_mac_str;
-unsigned long g_last_sample_ms = 0;
+uint16_t g_seq = 0;
 
-uint16_t readSoilRaw() {
-    if (SOIL_POWER_PIN >= 0) {
-        digitalWrite(SOIL_POWER_PIN, HIGH);
-        delay(SOIL_SETTLE_MS);
-    }
+void sampleAndSend() {
+    const uint16_t raw = soilSensorReadRaw();
+    const float moisture = soilSensorComputeMoisture(raw);
 
-    const int count = (SOIL_SAMPLES > 0) ? SOIL_SAMPLES : 1;
-    uint32_t sum = 0;
-    for (int i = 0; i < count; ++i) {
-        sum += static_cast<uint32_t>(analogRead(SOIL_ADC_PIN));
-        if (i + 1 < count) {
-            delay(5);
-        }
-    }
+    garden_packet_t pkt{};
+    pkt.version = GARDEN_PROTOCOL_VERSION;
+    pkt.node_id = GARDEN_NODE_ID_GARDEN;
+    pkt.seq = ++g_seq;
+    pkt.soil_moisture = moisture;
+    pkt.soil_raw = raw;
+    pkt.air_temperature = NAN;
+    pkt.air_humidity = NAN;
+    pkt.ble_seq = 0;
+    pkt.ble_connected = 0;
 
-    if (SOIL_POWER_PIN >= 0) {
-        digitalWrite(SOIL_POWER_PIN, LOW);
-    }
-
-    return static_cast<uint16_t>(sum / static_cast<uint32_t>(count));
+    espNowTxSend(pkt);
 }
 
-float computeSoilMoisture(uint16_t raw) {
-    if (SOIL_RAW_DRY == SOIL_RAW_WET) {
-        return 0.0f;
-    }
+void gardenTxTask(void *) {
+    const TickType_t period = pdMS_TO_TICKS(SAMPLE_INTERVAL_MS);
+    TickType_t last_wake = xTaskGetTickCount();
 
-    float pct = (static_cast<float>(SOIL_RAW_DRY - static_cast<int32_t>(raw)) /
-                 static_cast<float>(SOIL_RAW_DRY - SOIL_RAW_WET)) *
-                100.0f;
-    if (pct < 0.0f) {
-        return 0.0f;
+    while (true) {
+        sampleAndSend();
+        vTaskDelayUntil(&last_wake, period);
     }
-    if (pct > 100.0f) {
-        return 100.0f;
-    }
-    return pct;
-}
-
-void logSoilSample() {
-    const uint16_t raw = readSoilRaw();
-    const float moisture = computeSoilMoisture(raw);
-    Serial.printf("MAC=%s soil_raw=%u soil_moisture=%.1f%%\n",
-                  g_mac_str.c_str(), raw, moisture);
 }
 
 }  // namespace
@@ -69,28 +56,23 @@ void setup() {
         delay(10);
     }
 
-    if (SOIL_POWER_PIN >= 0) {
-        pinMode(SOIL_POWER_PIN, OUTPUT);
-        digitalWrite(SOIL_POWER_PIN, LOW);
+    soilSensorInit();
+
+    const uint8_t hub_mac[6] = HUB_MAC_ADDRESS;
+    const bool espnow_ok = espNowTxInit(hub_mac, ESPNOW_CHANNEL);
+
+    Serial.printf("[%s v%s] MAC=%s espnow=%s\n",
+                  FW_TITLE, FW_VERSION, WiFi.macAddress().c_str(),
+                  espnow_ok ? "OK" : "FAIL");
+
+    if (!espnow_ok) {
+        Serial.println("[node_garden] Halting TX task due to ESP-NOW init failure");
+        return;
     }
-    pinMode(SOIL_ADC_PIN, INPUT);
-    analogReadResolution(12);
 
-    WiFi.mode(WIFI_STA);
-    g_mac_str = WiFi.macAddress();
-
-    Serial.printf("[%s v%s] MAC=%s ADC_PIN=%d PWR_PIN=%d\n",
-                  FW_TITLE, FW_VERSION, g_mac_str.c_str(), SOIL_ADC_PIN, SOIL_POWER_PIN);
-
-    logSoilSample();
-    g_last_sample_ms = millis();
+    xTaskCreate(gardenTxTask, "GardenTX", 4096, nullptr, 1, nullptr);
 }
 
 void loop() {
-    const unsigned long now = millis();
-    if (now - g_last_sample_ms >= SAMPLE_INTERVAL_MS) {
-        g_last_sample_ms = now;
-        logSoilSample();
-    }
-    delay(20);
+    vTaskDelay(pdMS_TO_TICKS(1000));
 }

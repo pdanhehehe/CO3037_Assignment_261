@@ -3,8 +3,8 @@
 **Role:** Reads the analog soil moisture sensor, receives air readings over BLE from `node_ble` (T03), and sends `garden_packet_t` over ESP-NOW to `node_hub` (T06).
 
 ## Stage
-- **Current stage (B3):** Analog soil sensor reading (`GPIO1` ADC1), power-gating (`GPIO5`), and calibration.
-- **Next:** ESP-NOW TX (B4) and BLE GATT client (B6).
+- **Current stage (B4 — T06):** Analog soil sensor reading (`soil_sensor`) + ESP-NOW transmission (`espnow_tx`, 21-byte `garden_packet_t` every `10 s`, auto channel scan `1..13` after `5` consecutive send failures).
+- **Next:** BLE GATT client from `node_ble` (B6).
 
 ## Wiring (Verify Silkscreen Pin Labels on YoloUNO Before Wiring)
 | Soil Sensor Pin | YoloUNO Pin | Notes |
@@ -24,4 +24,5 @@ pio device monitor -d firmware\node_garden
 ## Test & Calibration
 - **Offline build check:** `pio run -d firmware\node_garden` succeeds without errors.
 - **Soil calibration:** Temporarily set `SAMPLE_INTERVAL_MS 1000` in `config.h`, record `>= 20` `soil_raw` samples in dry air (`SOIL_RAW_DRY`) and `>= 20` in water (`SOIL_RAW_WET`), save to `tools/measure/results/soil-calibration_<yyyymmdd>.csv`, and update `config.h` + `docs/protocol.md`.
-- **Evidence:** `S4_node-garden-soil-log_<yyyymmdd>.png`, `M_soil-calibration_<yyyymmdd>.csv`.
+- **ESP-NOW TX (T06):** Put `node_hub`'s STA MAC (`HUB_MAC_ADDRESS`) and router channel (`ESPNOW_CHANNEL`) into `config.h`, flash, and check serial logs (`seq=42 ch=6 status=OK`) + `< 5%` loss over 10 min with `node_hub`.
+- **Evidence:** `S4_node-garden-soil-log_<yyyymmdd>.png`, `M_soil-calibration_<yyyymmdd>.csv`, `T06_espnow-tx-log_<yyyymmdd>.png`.
