@@ -8,7 +8,7 @@ Technology elements: all (evidence) · Report sections: 2.1, 2.2, 2.3.2, 3.1, se
 |---|---|---|---|---|
 | [protocol.md](protocol.md) | Single source of truth for names, UUIDs, packets, topics, RPC | devices, BLE link, ESP-NOW packet, MQTT topics, control ownership, RPC, open decisions | all | draft |
 | [initial-issues.md](initial-issues.md) | Task list in batches to create the GitHub issues | setup and purchases, protocol agreement, S1–S5, Core, Backup/Extra, measurements, video and report | all | 24 tasks in 5 batches |
-| `evidence/` | Proof that each claimed element works | screenshots, logs, short videos, named as below | all | S1, T08, T11, T12, T13, T15 so far |
+| `evidence/` | Proof that each claimed element works | screenshots, logs, short videos, named as below | all | S1, T08, T09, T11, T12, T13, T15 so far |
 | `diagrams/` | Figures for the report, with their editable source | Figure 2.1 architecture, Figure 2.2 functional decomposition, Figure 3.1 wiring | – | `.drawio` + `.png` for all three |
 
 ## Evidence naming
