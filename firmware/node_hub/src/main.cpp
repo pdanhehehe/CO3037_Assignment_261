@@ -32,6 +32,7 @@ constexpr char PUMP_STATE_TOPIC[] = "stat/garden_relay/POWER1";
 constexpr char RELAY_STATE_TOPIC[] = "tele/garden_relay/STATE";
 constexpr uint32_t MQTT_RETRY_MS = 5000;
 constexpr uint32_t TB_RETRY_MS = 15000;
+constexpr uint32_t WIFI_RETRY_MS = 10000;
 constexpr uint32_t WEB_PORT = 80;
 
 struct ReceivedPacket {
@@ -259,7 +260,14 @@ void setup() {
 
 void loop() {
   if (WiFi.status() != WL_CONNECTED) {
-    WiFi.reconnect();
+    // Calling reconnect() while a connection attempt is running aborts that attempt,
+    // so retry only every WIFI_RETRY_MS (the hub never rejoined after an AP outage).
+    static uint32_t lastWifiAttempt = 0;
+    if (millis() - lastWifiAttempt >= WIFI_RETRY_MS) {
+      lastWifiAttempt = millis();
+      Serial.println("Wi-Fi lost; reconnecting");
+      WiFi.reconnect();
+    }
     delay(100);
     return;
   }
