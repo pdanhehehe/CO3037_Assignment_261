@@ -26,11 +26,12 @@ The board comes in a closed case: every connection below is on the case edge. Do
 
 - **Ports on the case edge:**
   - **`USB-C`**: CH340 USB-to-serial port – flashes Tasmota and powers the logic.
-  - **`USB-A`** (green, printed `USB2`): native USB of the ESP32-C3 (`D+`/`D−` = `GPIO18`/`GPIO19`); its `+5 V` pin supplies the pump.
+  - **`USB-A`** (green, printed `USB2`): native USB of the ESP32-C3 (`D+`/`D−` = `GPIO18`/`GPIO19`); not used (powering the pump from it resets the board, see below).
   - **DC jack** (printed `DC 7~45V`): main supply for the relays.
   - **Antenna** (ESP32-C3-WROOM-02U module): screw it on before powering the board.
-- **Board power:** according to the schematic, `USB-C` alone powers only the logic; the relays need an adapter of **7–45 V DC** (for example 9–12 V, at least 1 A) in the DC jack. Check it on your board first: with only `USB-C` connected, switch `POWER1` on in the Tasmota web UI – if relay 1 clicks, no adapter is needed.
-- **Pump wiring** – the relay contacts only switch; the pump needs a 5 V source in series (an old USB-A cable plugged into `USB-A`, or into a PC/charger USB port for a separate supply):
+- **Board power:** `USB-C` alone powers only the logic; the relays need an adapter of **7–45 V DC** (at least 1 A) in the DC jack. Tested on 16/12/2026: with only `USB-C`, `POWER1 ON` was reported but relay 1 did not switch; with an 8.4 V adapter in the DC jack the relay switched and the pump ran.
+- **Pump supply:** use a **separate 5 V USB charger** for the pump. When the pump drew from the board's own `USB-A` port, its start-up current reset the board each time relay 1 closed (`LWT Offline`, uptime back to a few seconds).
+- **Pump wiring** – the relay contacts only switch; the pump needs a 5 V source in series (an old USB-A cable plugged into a USB charger):
   1. Red wire (`+5 V`) → **`COM`** of relay 1 (terminal `P1`: pin 1 `NO`, pin 2 `COM`, pin 3 `NC`).
   2. **`P1` pin 1 (`NO`)** → Pump (`+`).
   3. Black wire (`GND`) → Pump (`−`).
@@ -43,7 +44,7 @@ The board comes in a closed case: every connection below is on the case edge. Do
 3. Open Chrome or Edge and go to [tasmota.github.io/install](https://tasmota.github.io/install/).
 4. Select **Tasmota (ESP32-C3)** → Connect COM port → tick **Erase device** → Install.
 5. After reboot, connect a phone/laptop to the open `tasmota_XXXX` Wi-Fi AP, open `http://192.168.4.1`, and enter the team's **2.4 GHz** Wi-Fi SSID and password.
-6. Note the board's new IP address and record the exact Tasmota version shown at the bottom of the web UI in the root [README.md](../README.md).
+6. Note the board's new IP address. Tested version: **Tasmota 16.0.0** (`tasmota32c3`), recorded in the root [README.md](../README.md).
 
 ## Console Setup
 
