@@ -1,0 +1,29 @@
+T09 - AI event detection on the gateway with real hardware (16/12/2026)
+
+gateway/ai/anomaly_service.py runs on the gateway PC, subscribes to garden/node_garden/telemetry
+and stat/garden_relay/POWER1 on the local broker and publishes events to garden/ai/events;
+ThingsBoard IoT Gateway forwards them to the CoreIOT device garden-ai (table "AI events" on the
+Garden dashboard, screenshot T09_ai-events-real_20261216.png). The soil probe of node_garden
+was out of the soil (dry, soil_raw 4095, 0 %), so running the pump could not change the
+measured moisture. Times are PC local time.
+
+pump_no_effect (pump ran, moisture did not rise by >= 3 % within 60 s after it stopped):
+13:04:29.042 POST http://127.0.0.1:5000/api/pump {"state":"ON"}
+13:04:29.437 stat/garden_relay/RESULT {"POWER1":"ON"}
+13:04:44.578 stat/garden_relay/RESULT {"POWER1":"OFF"}           (PulseTime1 15 s)
+13:05:45.406 garden/ai/events {"type":"pump_no_effect","severity":"warning",
+             "message":"Pump ran but soil_moisture changed by +0.0% (< 3.0% after 60 s)"}
+CoreIOT garden-ai: 2026-12-16 13:05:45 pump_no_effect warning (same message)
+
+sensor_fault (soil_raw outside the valid range 50..4050, i.e. probe open/out of soil):
+12:59:00.218 garden/ai/events {"type":"sensor_fault","severity":"critical",
+             "message":"soil_raw=4095 out of valid range (50..4050)"}
+13:04:00.214 same event again after the 300 s cooldown
+CoreIOT garden-ai: 12:59:00 and 13:04:00 sensor_fault critical
+
+sensor_fault (telemetry timeout): 12:18:51 ... 12:53:54, every 300 s, "No telemetry received
+for N s (> 60 s)" while the gateway PC was off the boards' Wi-Fi (no node_garden data).
+
+Note: an earlier pump_no_effect event at 12:58:07 reached the local broker but not CoreIOT:
+the gateway had just reconnected and logged "queue size exceeded, max inflight messages: 6"
+while flushing its backlog, so that message was dropped.
