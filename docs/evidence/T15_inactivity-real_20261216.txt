@@ -1,0 +1,11 @@
+T15 device state synchronization with the real node_hub - 16/12/2026 (times UTC+7)
+Gateway: checkDeviceInactivity, inactivityTimeoutSeconds 120, check period 10 s (tb_gateway.json).
+CoreIOT: server attribute inactivityTimeout = 150000 ms on garden-node.
+
+11:24:07  last telemetry from node_hub (garden/node_garden/telemetry seq 165); node_hub USB unplugged
+11:24:30  garden/node_hub/availability offline (node_hub LWT from the broker)
+11:25:31  gateway disconnects garden-node on CoreIOT (lastDisconnectTime); config/connected_devices.json keeps only garden-relay
+11:28:35  CoreIOT marks garden-node inactive (inactivityAlarmTime); garden-relay and garden-gateway stay active
+          -> T15_inactive-real_20261216.png
+11:33:05  node_hub plugged back in: garden/node_hub/availability online, first telemetry 11:33:07
+          -> CoreIOT lastConnectTime 11:33:05, active = true -> T15_active-again-real_20261216.png

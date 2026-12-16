@@ -1,0 +1,23 @@
+T13 threshold alert with the real soil sensor - 16/12/2026 (times UTC+7)
+Rule chain Garden, alert_threshold 25 %, Discord webhook in server attribute discord_webhook_url.
+Soil sensor (LM393) pressed onto water, then lifted and dried.
+
+  11:10:07 garden/node_garden/telemetry {"seq":81,"soil_moisture":0,"soil_raw":4095
+  11:10:17 garden/node_garden/telemetry {"seq":82,"soil_moisture":0,"soil_raw":4095
+  11:10:27 garden/node_garden/telemetry {"seq":83,"soil_moisture":0,"soil_raw":4095
+  11:10:37 garden/node_garden/telemetry {"seq":84,"soil_moisture":53.90475845,"soil_raw":2368
+  11:10:47 garden/node_garden/telemetry {"seq":85,"soil_moisture":56.19047928,"soil_raw":2320
+  11:10:57 garden/node_garden/telemetry {"seq":86,"soil_moisture":55.23809814,"soil_raw":2340
+  11:11:07 garden/node_garden/telemetry {"seq":87,"soil_moisture":57.80952454,"soil_raw":2286
+  11:11:17 garden/node_garden/telemetry {"seq":88,"soil_moisture":58.52381134,"soil_raw":2271
+  11:11:27 garden/node_garden/telemetry {"seq":89,"soil_moisture":57.38095093,"soil_raw":2295
+  11:11:37 garden/node_garden/telemetry {"seq":90,"soil_moisture":0,"soil_raw":4095
+  11:11:47 garden/node_garden/telemetry {"seq":91,"soil_moisture":0,"soil_raw":4095
+  11:11:57 garden/node_garden/telemetry {"seq":92,"soil_moisture":0,"soil_raw":4095
+
+Discord messages in #garden-alerts:
+  11:10:37.735  Garden OK: soil moisture back to 53.90475845%.
+  11:11:37.611  Garden alert: soil moisture 0.0% is below 25.0%.
+
+Latency telemetry (broker time) -> Discord: under 1 s for both messages.
+No message for the readings in between: an alert is sent only when the state changes.

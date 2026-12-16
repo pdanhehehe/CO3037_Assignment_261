@@ -1,0 +1,28 @@
+T12 automatic watering with the real devices - 16/12/2026 (times UTC+7)
+Setup: node_garden (soil sensor, ESP-NOW) -> node_hub -> Mosquitto -> ThingsBoard IoT Gateway 3.8.6 -> CoreIOT rule chain Garden -> RPC setPump -> gateway -> Tasmota relay board -> pump
+Server attributes of garden-node: moisture_threshold 35, watering_cooldown_s 300. Soil sensor kept in dry air (soil_moisture 0 %).
+Pump powered from a separate 5 V USB charger through relay 1 (COM/NO).
+
+RPC setPump sent by CoreIOT through the gateway (gateway log):
+  11:03:17.794
+  11:09:06.304
+
+MQTT on the local broker, one cycle:
+  11:08:06 tele/garden_relay/STATE {"Time":"2026-12-16T05:08:04","Uptime":"0T00:04:09","UptimeSec":249,"Heap":178,"SleepMode":"Dynamic","Sleep":50,"LoadAvg":19,"MqttCount":1,"Berry":{"HeapUsed":4,"Objects":51},"POWER1":"OFF","POWER2":"OFF","POWER3":"OFF","POWER4":"OFF","Wifi":{"AP":1,"SSId":"cat","BSSId":"7A:F1:94:29:E0:85","Channel":1,"Mode":"HT20","RSSI":100,"Signal":-37,"LinkCount":1,"Downtime":"0T00:00:03"},"Hostname":"garden-relay-0872","IPAddress":"10.210.169.101"}
+  11:08:07 garden/node_garden/telemetry {"seq":69,"soil_moisture":0,"soil_raw":4095,"ble_seq":0,"ble_connected":0}
+  11:08:17 garden/node_garden/telemetry {"seq":70,"soil_moisture":0,"soil_raw":4095,"ble_seq":0,"ble_connected":0}
+  11:08:27 garden/node_garden/telemetry {"seq":71,"soil_moisture":0,"soil_raw":4095,"ble_seq":0,"ble_connected":0}
+  11:08:37 garden/node_garden/telemetry {"seq":72,"soil_moisture":0,"soil_raw":4095,"ble_seq":0,"ble_connected":0}
+  11:08:47 garden/node_garden/telemetry {"seq":73,"soil_moisture":0,"soil_raw":4095,"ble_seq":0,"ble_connected":0}
+  11:08:57 garden/node_garden/telemetry {"seq":74,"soil_moisture":0,"soil_raw":4095,"ble_seq":0,"ble_connected":0}
+  11:09:05 tele/garden_relay/STATE {"Time":"2026-12-16T05:09:04","Uptime":"0T00:05:09","UptimeSec":309,"Heap":178,"SleepMode":"Dynamic","Sleep":50,"LoadAvg":19,"MqttCount":1,"Berry":{"HeapUsed":4,"Objects":51},"POWER1":"OFF","POWER2":"OFF","POWER3":"OFF","POWER4":"OFF","Wifi":{"AP":1,"SSId":"cat","BSSId":"7A:F1:94:29:E0:85","Channel":1,"Mode":"HT20","RSSI":100,"Signal":-42,"LinkCount":1,"Downtime":"0T00:00:03"},"Hostname":"garden-relay-0872","IPAddress":"10.210.169.101"}
+  11:09:06 cmnd/garden_relay/POWER1 true
+  11:09:06 stat/garden_relay/RESULT {"POWER1":"ON"}
+  11:09:06 stat/garden_relay/POWER1 ON
+  11:09:07 garden/node_garden/telemetry {"seq":75,"soil_moisture":0,"soil_raw":4095,"ble_seq":0,"ble_connected":0}
+  11:09:17 garden/node_garden/telemetry {"seq":76,"soil_moisture":0,"soil_raw":4095,"ble_seq":0,"ble_connected":0}
+  11:09:21 stat/garden_relay/RESULT {"POWER1":"OFF"}
+  11:09:21 stat/garden_relay/POWER1 OFF
+  11:09:27 garden/node_garden/telemetry {"seq":77,"soil_moisture":0,"soil_raw":4095,"ble_seq":0,"ble_connected":0}
+
+Result: one RPC per cooldown period (300 s); relay ON then OFF after 15 s (Tasmota PulseTime1); no relay reboot.
