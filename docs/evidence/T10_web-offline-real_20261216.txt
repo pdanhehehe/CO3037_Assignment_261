@@ -1,0 +1,36 @@
+T10 - local web UI keeps working without Internet (real hardware, 16/12/2026)
+
+Setup: gateway PC 10.210.169.59, relay 10.210.169.101, node_hub 10.210.169.194, all on the
+phone hotspot "cat" (2.4 GHz, channel 1). Mosquitto, ThingsBoard IoT Gateway and the web UI
+(gateway/web/app.py, http://127.0.0.1:5000) run on the PC. At 13:00 the phone's mobile data was
+switched off: the local Wi-Fi stayed up, the Internet (and CoreIOT) was gone.
+A test script polled TCP 1.1.1.1:443 and 8.8.8.8:53, then used the web UI API
+(POST /api/pump, GET /api/status). Times are PC local time.
+
+Test script log:
+13:00:41.140 Internet DOWN (TCP 1.1.1.1:443 and 8.8.8.8:53 unreachable)
+13:00:41.668 web UI status: mqtt_connected=true, node_hub_status=online, pump=OFF, telemetry seq 31
+13:00:53.679 status after 12 s: seq 31 -> 32, node_hub=online, mqtt=True
+13:00:53.690 POST /api/pump ON -> {"ok":true,"requested_state":"ON"}
+13:00:54.123 web UI pump=ON after 429 ms
+13:00:59.227 POST /api/pump OFF -> {"ok":true,"requested_state":"OFF"}
+13:00:59.466 web UI pump=OFF after 237 ms
+13:03:07.179 Internet back
+
+Local broker log (mosquitto_sub, same period):
+13:00:50.199 garden/node_garden/telemetry {"seq":32,"soil_moisture":0,"soil_raw":4095,...}
+13:00:53.732 cmnd/garden_relay/POWER1 ON
+13:00:53.980 stat/garden_relay/RESULT {"POWER1":"ON"}
+13:00:59.273 cmnd/garden_relay/POWER1 OFF
+13:00:59.424 stat/garden_relay/RESULT {"POWER1":"OFF"}
+13:01:00.185 garden/node_garden/telemetry {"seq":33,...}
+13:01:22.331 cmnd/garden_relay/POWER1 ON          (Pump ON button clicked in the web UI)
+13:01:22.517 stat/garden_relay/RESULT {"POWER1":"ON"}
+13:01:29.083 cmnd/garden_relay/POWER1 OFF         (Pump OFF button)
+13:01:29.408 stat/garden_relay/RESULT {"POWER1":"OFF"}
+13:01:36.014 cmnd/garden_relay/POWER1 ON
+13:01:51.519 stat/garden_relay/RESULT {"POWER1":"OFF"}   (PulseTime1 15 s safety stop)
+13:02:00 ... 13:03:00 node_garden telemetry every 10 s (seq 39 -> 45)
+
+Result: without Internet the web UI still shows node_garden telemetry every 10 s and switches
+the pump; the relay confirms within 0.15-0.35 s on the local broker.
