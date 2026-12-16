@@ -1,0 +1,37 @@
+T14 - OTA firmware update of node_hub through CoreIOT (real hardware, 16/12/2026)
+
+node_hub (YoloUNO #2, ESP32-S3, partition table default_8MB.csv with app0/app1) connects to
+CoreIOT as device "node-hub" (profile default) with the ThingsBoard Arduino SDK 0.15
+(OTA_Firmware_Update + Espressif_Updater, 4096-byte chunks). FW_TITLE/FW_VERSION come from
+firmware/node_hub/include/version.h. Times are PC local time.
+
+Steps:
+13:29     firmware 1.0.0 flashed over USB; serial: "CoreIOT MQTT connected",
+          "[TB] Missing shared attribute firmware keys" (no package assigned yet)
+13:29     firmware 1.1.0 built (FW_VERSION "1.1.0"), image 818 368 bytes
+13:30:35  CoreIOT > OTA updates: package node-hub 1.1.0, type Firmware, profile default,
+          node-hub-1.1.0.bin 799.2 KB, SHA-256
+13:31:11  package assigned to device node-hub (target_fw_version 1.1.0)
+13:31:45  node_hub reset (the firmware checks for an update each time it connects to CoreIOT)
+
+node_hub serial log:
+13:31:45.576 node-hub firmware 1.0.0
+13:31:46.040 Wi-Fi 10.210.169.194, channel 1
+13:31:50.214 Local MQTT connected to 10.210.169.59:1883
+13:32:00.057 CoreIOT MQTT connected
+13:32:00.266 OTA download starting
+13:32:11.329 OTA 25.0%
+13:32:22.927 OTA 50.0%
+13:32:33.726 OTA 75.0%
+13:32:45.144 OTA 100.0%
+13:32:45.310 OTA verified; restarting
+13:32:46.106 node-hub firmware 1.1.0
+13:32:50.128 ESP-NOW seq=224 soil=0.0 raw=4095      (ESP-NOW reception continues)
+13:32:51.412 Local MQTT connected to 10.210.169.59:1883
+13:33:00.517 CoreIOT MQTT connected
+
+CoreIOT node-hub latest telemetry 13:33:00 (screenshot T14_ota-updated-real_20261216.png):
+current_fw_title node-hub, current_fw_version 1.1.0, fw_state UPDATED, fw_error empty.
+
+Result: download of 799 KB took 45 s (about 18 KB/s); the board rebooted into 1.1.0 about
+1 s after the download and was back on local MQTT 5 s later and on CoreIOT 15 s later.
