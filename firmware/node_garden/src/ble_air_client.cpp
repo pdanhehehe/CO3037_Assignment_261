@@ -80,14 +80,16 @@ class GardenClientCallbacks : public NimBLEClientCallbacks {
     }
 };
 
-bool connectAndSubscribe(const NimBLEAdvertisedDevice &device) {
+bool connectAndSubscribe(NimBLEAdvertisedDevice &device) {
     if (g_client == nullptr) {
         g_client = NimBLEDevice::createClient();
         g_client->setClientCallbacks(new GardenClientCallbacks(), false);
         g_client->setConnectTimeout(5);
     }
 
-    if (!g_client->connect(&device)) {
+    // Pass the address: NimBLE 1.4 has no connect(const NimBLEAdvertisedDevice *), so a
+    // const pointer silently converts to connect(bool) and connects to 00:00:00:00:00:00.
+    if (!g_client->connect(device.getAddress())) {
         Serial.println("[BLE] Connect failed");
         return false;
     }
