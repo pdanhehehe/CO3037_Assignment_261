@@ -144,10 +144,13 @@
     "attributeUpdates": [],
     "serverSideRpc": [
       {
-        "type": "oneWay",
+        "type": "twoWay",
         "deviceNameFilter": "^garden-relay$",
         "methodFilter": "^setPump$",
         "requestTopicExpression": "cmnd/garden_relay/POWER1",
+        "responseTopicExpression": "stat/garden_relay/RESULT",
+        "responseTopicQoS": 1,
+        "responseTimeout": 5000,
         "valueExpression": "${params}"
       }
     ]
