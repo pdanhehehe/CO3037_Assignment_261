@@ -93,7 +93,7 @@
         "timeseries": [
           { "type": "string", "key": "pump", "value": "${POWER1}" },
           { "type": "integer", "key": "uptime_s", "value": "${UptimeSec}" },
-          { "type": "integer", "key": "wifi_rssi", "value": "${Wifi.RSSI}" }
+          { "type": "integer", "key": "wifi_rssi", "value": "${Wifi.Signal}" }
         ]
       }
     },

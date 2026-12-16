@@ -20,7 +20,7 @@ Used by: `firmware/common/include/garden_protocol.h`, `gateway/tb-gateway/config
 | Device | Telemetry (type, unit) | Attributes |
 |---|---|---|
 | `garden-node` | `seq` (integer), `soil_moisture` (double, %), `soil_raw` (integer, 0–4095), `air_temperature` (double, °C), `air_humidity` (double, %RH), `ble_seq` (integer), `ble_connected` (integer, 0/1) | `node_hub_status` (`online` / `offline`) |
-| `garden-relay` | `pump` (string, `ON` / `OFF`), `uptime_s` (integer, s), `wifi_rssi` (integer, %) | `status` (`Online` / `Offline`) |
+| `garden-relay` | `pump` (string, `ON` / `OFF`), `uptime_s` (integer, s), `wifi_rssi` (integer, dBm) | `status` (`Online` / `Offline`) |
 | `garden-ai` | `type`, `severity`, `message` (string) | – |
 | `node-hub` | OTA keys managed by CoreIOT (added with T14) | – |
 
@@ -75,7 +75,7 @@ Broker: Mosquitto on the gateway PC, port 1883.
 | `garden/node_hub/availability` | node_hub (LWT) | `online` / `offline` | yes | `garden-node` attribute `node_hub_status` (bytes converter) |
 | `cmnd/garden_relay/POWER1` | gateway RPC, web UI (T10), node_hub web page (T07), assistant | `ON` / `OFF` / `TOGGLE`, `true` / `false` | no | – |
 | `stat/garden_relay/POWER1` | relay board | `ON` / `OFF` | yes (`PowerRetain 1`) | `garden-relay` telemetry `pump` (bytes converter) |
-| `tele/garden_relay/STATE` | relay board | Tasmota JSON, every 60 s | no | `garden-relay` telemetry `pump` (`POWER1`), `uptime_s` (`UptimeSec`), `wifi_rssi` (`Wifi.RSSI`) |
+| `tele/garden_relay/STATE` | relay board | Tasmota JSON, every 60 s | no | `garden-relay` telemetry `pump` (`POWER1`), `uptime_s` (`UptimeSec`), `wifi_rssi` (`Wifi.Signal`, dBm) |
 | `tele/garden_relay/LWT` | relay board | `Online` / `Offline` | yes | `garden-relay` attribute `status` (bytes converter) |
 | `garden/ai/events` | AI service | JSON `{"ts", "type", "severity", "message"}` | no | `garden-ai` telemetry `type`, `severity`, `message` |
 
