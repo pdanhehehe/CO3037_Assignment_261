@@ -81,3 +81,7 @@ void setup() {
 void loop() {
     vTaskDelay(pdMS_TO_TICKS(1000));
 }
+
+// Arduino-ESP32 3.x releases the Bluetooth controller memory at boot unless the sketch
+// reports that it uses Bluetooth; NimBLE-Arduino 1.4 does not, so BLE init crashed.
+extern "C" bool btInUse() { return true; }
