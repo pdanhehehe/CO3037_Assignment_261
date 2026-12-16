@@ -1,0 +1,46 @@
+N01 - LLM virtual assistant on the gateway PC with real hardware (16/12/2026)
+
+gateway/assistant/assistant.py runs on the gateway PC, subscribes to the local broker
+(garden/node_garden/telemetry, garden/node_hub/availability, stat/garden_relay/POWER1,
+tele/garden_relay/LWT) and answers questions through a hosted LLM (LLM_PROVIDER=gemini in
+gateway/.env) with two local tools: get_garden_state and set_pump. ToolSession only lets the
+model switch the pump when the user asked for it, and for a conditional request ("if the soil
+is dry ...") only when a fresh soil reading is below SOIL_DRY_THRESHOLD_PERCENT (30 %).
+Times are PC local time; the soil probe was out of the soil (0 %).
+
+Question 1 - state (console transcript):
+14:09:30 >>> Tình trạng khu vườn hiện tại thế nào?
+14:10:20 LLM_TOOL name=get_garden_state args={} result={"soil_moisture_percent": 0,
+         "soil_raw": 4095, "air_temperature_c": 28.12, "air_humidity_percent": 58.80,
+         "ble_connected": 1, "reading_age_seconds": 4, "soil_dry_threshold_percent": 30.0,
+         "pump": "OFF", "node_hub_status": "online", "relay_status": "online", "broker_connected": true}
+14:11:01 Tình trạng khu vườn hiện tại:
+         - Độ ẩm đất: 0% (Đất rất khô)
+         - Nhiệt độ không khí: 28.1°C
+         - Độ ẩm không khí: 58.8%
+         - Trạng thái máy bơm: Đang TẮT (OFF)
+         - Kết nối thiết bị: Trực tuyến, hoạt động bình thường.
+(The answer matches the live readings; the hosted model answered slowly under high demand.)
+
+Question 2 - conditional watering:
+14:17:10 >>> Nếu đất đang khô thì tưới cây giúp mình.
+14:17:11 WARNING LLM HTTP 503, retrying in 2 s
+14:17:19 LLM_TOOL name=get_garden_state args={} result={"soil_moisture_percent": 0, ...,
+         "reading_age_seconds": 3, "soil_dry_threshold_percent": 30.0, "pump": "OFF", ...}
+14:17:44 COMMAND pump ON -> cmnd/garden_relay/POWER1
+14:17:44 LLM_TOOL name=set_pump args={"on": true} result={"device": "pump", "sent": "ON"}
+14:18:22 Độ ẩm đất hiện tại là 0% (dưới ngưỡng 30% - đất khô). Mình đã bật máy bơm để tưới
+         cây cho bạn.
+
+Local broker:
+14:17:44.197 cmnd/garden_relay/POWER1 ON
+14:17:44.441 stat/garden_relay/RESULT {"POWER1":"ON"}
+14:17:59.611 stat/garden_relay/RESULT {"POWER1":"OFF"}     (PulseTime1 15 s safety stop)
+
+Fixes made during the test (gateway/assistant/assistant.py):
+- The intent check did not accept "tưới cây giúp mình" ("water the plants for me"): the
+  pattern only allowed "tưới giúp". It now also accepts cây / vườn / nước / cho cây / cho vườn
+  between the verb and the particle; negations such as "Đừng tưới cây giúp mình" are still
+  refused (checked with ToolSession).
+- The hosted API returned HTTP 503 "high demand" several times; requests are now retried
+  twice with a 2 s / 4 s backoff on 429 and 503.
