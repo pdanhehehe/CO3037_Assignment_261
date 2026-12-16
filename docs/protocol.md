@@ -103,15 +103,17 @@ Gateway connector rules: `connectRequests` and `disconnectRequests` stay empty �
 
 ## 6. RPC – CoreIOT → `garden-relay`
 
-One-way RPC, handled by the gateway MQTT connector:
+Two-way RPC, handled by the gateway MQTT connector:
 
-| Method (filter) | Publishes to | Payload |
-|---|---|---|
-| `setPump` (`^setPump$`) | `cmnd/garden_relay/POWER1` | `${params}` |
+| Method (filter) | Publishes to | Payload | Reply (timeout 5 s) |
+|---|---|---|---|
+| `setPump` (`^setPump$`) | `cmnd/garden_relay/POWER1` | `${params}` | Tasmota's `stat/garden_relay/RESULT`, e.g. `{"POWER1":"ON"}` |
 
 Example request: `{"method": "setPump", "params": true}` → payload `true` on `cmnd/garden_relay/POWER1`.
 
 `params` must be a JSON boolean (`true` / `false`): a string `"true"` is published with its quotes and Tasmota ignores it. The dashboard switch reads the actual state back from the `pump` telemetry.
+
+The reply topic is `stat/garden_relay/RESULT`, not `stat/garden_relay/POWER1`: a topic that has a telemetry mapping is always handled as telemetry, so the gateway would never see the reply, and it unsubscribes from the reply topic when an RPC times out.
 
 ## 7. Open decisions
 
