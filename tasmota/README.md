@@ -22,22 +22,24 @@ Relays: `POWER1` = pump · `POWER2–4` = spare (nothing connected). Topics and 
 
 ## Power and Pump Wiring
 
-- **Board power:**
-  - Preferred: plug a **9–12 V DC** adapter into the DC barrel jack **`P7`**.
-  - Alternative: plug a **5 V USB** charger into **`USB-B`** **and install jumper `P6`** (`USB-B` alone only powers the logic circuit, not the relays/pump).
-- **Port naming:** The board schematic labels the two USB ports opposite to the vendor README. Always refer to:
-  - **`USB-A`**: native USB of the ESP32-C3 (its `+5 V` pin supplies the pump).
-  - **`USB-B`**: CH340 USB-to-serial port (used to flash Tasmota).
-- **Pump wiring (using an old USB-A cable plugged into `USB-A`):**
-  1. Red wire (`+5 V`) → **`P1` pin 2 (`COM`)**.
+The board comes in a closed case: every connection below is on the case edge. Do not open the case or wire anything inside it.
+
+- **Ports on the case edge:**
+  - **`USB-C`**: CH340 USB-to-serial port – flashes Tasmota and powers the logic.
+  - **`USB-A`** (green, printed `USB2`): native USB of the ESP32-C3 (`D+`/`D−` = `GPIO18`/`GPIO19`); its `+5 V` pin supplies the pump.
+  - **DC jack** (printed `DC 7~45V`): main supply for the relays.
+  - **Antenna** (ESP32-C3-WROOM-02U module): screw it on before powering the board.
+- **Board power:** according to the schematic, `USB-C` alone powers only the logic; the relays need an adapter of **7–45 V DC** (for example 9–12 V, at least 1 A) in the DC jack. Check it on your board first: with only `USB-C` connected, switch `POWER1` on in the Tasmota web UI – if relay 1 clicks, no adapter is needed.
+- **Pump wiring** – the relay contacts only switch; the pump needs a 5 V source in series (an old USB-A cable plugged into `USB-A`, or into a PC/charger USB port for a separate supply):
+  1. Red wire (`+5 V`) → **`COM`** of relay 1 (terminal `P1`: pin 1 `NO`, pin 2 `COM`, pin 3 `NC`).
   2. **`P1` pin 1 (`NO`)** → Pump (`+`).
   3. Black wire (`GND`) → Pump (`−`).
   4. **Cut and insulate the white and green data wires separately** (they connect directly to `GPIO18` / `GPIO19`).
 
 ## Flashing Tasmota
 
-1. Install the **CH340** USB-to-serial driver on Windows if no COM port appears.
-2. Connect the board via **`USB-B`**.
+1. Install the **CH340** USB-to-serial driver on Windows if no COM port appears (Device Manager shows `USB-SERIAL CH340 (COMx)`).
+2. Screw on the antenna, then connect the board via **`USB-C`**.
 3. Open Chrome or Edge and go to [tasmota.github.io/install](https://tasmota.github.io/install/).
 4. Select **Tasmota (ESP32-C3)** → Connect COM port → tick **Erase device** → Install.
 5. After reboot, connect a phone/laptop to the open `tasmota_XXXX` Wi-Fi AP, open `http://192.168.4.1`, and enter the team's **2.4 GHz** Wi-Fi SSID and password.
