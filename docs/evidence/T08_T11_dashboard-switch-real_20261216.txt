@@ -1,0 +1,18 @@
+T08 / T11 pump switch on the CoreIOT dashboard with the real relay board - 16/12/2026 (times UTC+7)
+Path: dashboard Garden, switch 'Pump (relay 1)' -> CoreIOT RPC setPump (two-way) -> ThingsBoard IoT Gateway -> Mosquitto -> Tasmota relay 1 -> pump.
+Filmed on video at the same time (pump, relay LED OUT1, dashboard switch).
+
+Gateway log:
+  11:23:04.729er - 1041 - Incoming server-side RPC: RPC To Device: id=14, method_name=setPump, device_name=garden-relay, params=True
+  11:23:04.930 - 1011 - Publishing to: cmnd/garden_relay/POWER1 with data true
+  11:23:05.348 699 - RPC response arrived. Forwarding it to thingsboard.
+
+Local MQTT:
+  11:23:04 cmnd/garden_relay/POWER1 true
+  11:23:05 stat/garden_relay/RESULT {"POWER1":"ON"}
+  11:23:05 stat/garden_relay/POWER1 ON
+  11:23:06 tele/garden_relay/STATE {"Time":"2026-12-16T05:23:04","Uptime":"0T00:19:09","UptimeSec":1149,"Heap":178,"SleepMode":"Dynamic","Sleep":50,"LoadAvg":32,"MqttCount":1,"Berry":{"HeapUsed":4,"Objects":51},"POWER1":"ON","POWER2":"OFF","POWER3":"OFF","POWER4":"OFF","Wifi":{"AP":1,"SSId":"cat","BSSId":"7A:F1:94:29:E0:85","Channel":1,"Mode":"HT20","RSSI":100,"Signal":-25,"LinkCount":1,"Downtime":"0T00:00:03"},"Hostname":"garden-relay-0872","IPAddress":"10.210.169.101"}
+  11:23:20 stat/garden_relay/RESULT {"POWER1":"OFF"}
+  11:23:20 stat/garden_relay/POWER1 OFF
+
+Result: relay 1 ON 0.2 s after the RPC reached the gateway; reply {"POWER1":"ON"} returned to CoreIOT (no timeout); pump OFF after 15 s (Tasmota PulseTime1) and the switch went back to OFF from the pump telemetry.
