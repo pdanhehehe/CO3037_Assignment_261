@@ -36,22 +36,22 @@ Names, packets, topics and RPC methods are defined in [docs/protocol.md](docs/pr
 
 ## Technology elements
 
-Status: ⬜ not started · 🟨 implemented, test on the real devices pending (gateway and CoreIOT parts verified with the simulator `sim_garden`) · ✅ done with evidence in `docs/evidence/`
+Status: ⬜ not started · 🟨 implemented, not yet working or not yet tested on the real devices · ✅ tested on the real devices on 16/12/2026, evidence in [`docs/evidence/`](docs/evidence/) (files ending in `_20261216`)
 
-| ID | Element | Where | Priority | Status |
-|---|---|---|---|---|
-| T06 | ESP-NOW communication | `firmware/node_garden` → `firmware/node_hub` | Core | 🟨 |
-| T08 | IoT Gateway on the PC | `gateway/mosquitto`, `gateway/tb-gateway` | Core | 🟨 |
-| T10 | Local monitoring and control UI | `gateway/web` | Core | 🟨 |
-| T11 | CoreIOT template and dashboard | `coreiot/` | Core | 🟨 |
-| T12 | RuleChain: automatic watering | `coreiot/` | Core | 🟨 |
-| T13 | Threshold alerts via Discord | `coreiot/` | Core | 🟨 |
-| T15 | CoreIOT gateway synchronized with the local gateway | `gateway/tb-gateway`, `coreiot/` | Core | 🟨 |
-| T14 | OTA firmware update through CoreIOT | `firmware/node_hub`, `coreiot/` | Backup | 🟨 |
-| T07 | Web server on the device | `firmware/node_hub` | Backup | 🟨 |
-| T09 | AI on the gateway (event detection) | `gateway/ai` | Backup | 🟨 |
-| T03 | Sensor reaches another device over BLE | `firmware/node_ble` → `firmware/node_garden` | Extra | 🟨 |
-| N01 | LLM virtual assistant | `gateway/assistant` | Extra | 🟨 |
+| ID | Element | Where | Priority | Status | Evidence |
+|---|---|---|---|---|---|
+| T06 | ESP-NOW communication | `firmware/node_garden` → `firmware/node_hub` | Core | ✅ | `T06_espnow-real` |
+| T08 | IoT Gateway on the PC | `gateway/mosquitto`, `gateway/tb-gateway` | Core | ✅ | `T08_T11_dashboard-switch-real` |
+| T10 | Local monitoring and control UI | `gateway/web` | Core | ✅ | `T10_web-offline-real` |
+| T11 | CoreIOT template and dashboard | `coreiot/` | Core | ✅ | `T11_dashboard-real` |
+| T12 | RuleChain: automatic watering | `coreiot/` | Core | ✅ | `T12_auto-watering-real` |
+| T13 | Threshold alerts via Discord | `coreiot/` | Core | ✅ | `T13_discord-alert-real`, `T13_alert-real` |
+| T15 | CoreIOT gateway synchronized with the local gateway | `gateway/tb-gateway`, `coreiot/` | Core | ✅ | `T15_inactive-real`, `T15_active-again-real` |
+| T14 | OTA firmware update through CoreIOT | `firmware/node_hub`, `coreiot/` | Backup | ✅ | `T14_ota-updated-real`, `T14_ota-real` |
+| T07 | Web server on the device | `firmware/node_hub` | Backup | ✅ | `T07_node-hub-page-real` |
+| T09 | AI on the gateway (event detection) | `gateway/ai` | Backup | ✅ | `T09_ai-events-real` |
+| T03 | Sensor reaches another device over BLE | `firmware/node_ble` → `firmware/node_garden` | Extra | ✅ | `T03_ble-dashboard-real`, `T03_ble-real` |
+| N01 | LLM virtual assistant | `gateway/assistant` | Extra | ✅ | `N01_assistant-real` |
 
 ## 6.1. Repository Link and Directory Structure
 
@@ -89,6 +89,8 @@ Each folder has its own `README.md` with details: [firmware](firmware/README.md)
 | DHT20 sensor (I2C) | 1 | air temperature and humidity |
 | Analog soil moisture sensor | 1 | soil moisture |
 | 3–6 V mini submersible pump + silicone tube (~7 mm inner diameter) | 1 | watering |
+| DC adapter 7–45 V, ≥ 1 A (8.4 V used) | 1 | relay coils (DC jack of the relay board; USB-C powers only its logic) |
+| 5 V USB charger + old USB-A cable | 1 | separate pump supply (the board resets if the pump draws from its own USB port) |
 | PC on the same 2.4 GHz WPA2-Personal Wi-Fi, with a fixed IP | 1 | gateway |
 
 **Software**
@@ -99,7 +101,7 @@ Each folder has its own `README.md` with details: [firmware](firmware/README.md)
 | Python | ≥ 3.10 |
 | Eclipse Mosquitto | 2.x |
 | ThingsBoard IoT Gateway | 3.8.6 |
-| Tasmota (ESP32-C3 build) | `[to pin]` |
+| Tasmota (ESP32-C3 build) | 16.0.0 |
 | MQTT Explorer, nRF Connect (testing) | latest |
 
 A CoreIOT account at [app.coreiot.io](https://app.coreiot.io) is required.
@@ -163,6 +165,7 @@ Updated whenever a component is added.
 | ThingsBoard IoT Gateway and its example configuration | [thingsboard/thingsboard-gateway](https://github.com/thingsboard/thingsboard-gateway) | Apache-2.0 | `gateway/tb-gateway/` |
 | Eclipse Mosquitto | [mosquitto.org](https://mosquitto.org) | EPL-2.0 / EDL-1.0 | `gateway/mosquitto/` |
 | DHT20 library | [RobTillaart/DHT20](https://github.com/RobTillaart/DHT20) | MIT | `firmware/node_ble` |
+| NimBLE-Arduino | [h2zero/NimBLE-Arduino](https://github.com/h2zero/NimBLE-Arduino) | Apache-2.0 | `firmware/node_ble`, `firmware/node_garden` |
 | PubSubClient | [knolleary/pubsubclient](https://github.com/knolleary/pubsubclient) | MIT | `firmware/node_hub` |
 | ArduinoJson | [bblanchon/ArduinoJson](https://github.com/bblanchon/ArduinoJson) | MIT | `firmware/node_hub` |
 | ThingsBoard Arduino SDK | [thingsboard/thingsboard-client-sdk](https://github.com/thingsboard/thingsboard-client-sdk) | MIT | `firmware/node_hub` (OTA) |

@@ -1,0 +1,31 @@
+T06 - ESP-NOW node_garden -> node_hub on real hardware (16/12/2026)
+
+node_garden (YoloUNO #1, MAC a4:cb:8f:f1:f6:40) reads the soil sensor and sends a
+garden_packet_t over ESP-NOW every 10 s on channel 1 (the channel of the access point
+node_hub uses). node_hub (YoloUNO #2, MAC a4:cb:8f:f2:16:bc, 10.210.169.194) receives it and
+publishes garden/node_garden/telemetry to the local Mosquitto broker on the gateway PC.
+First real packets: 10:37:52 (see prep notes); logs below are from the afternoon session.
+Times are PC local time.
+
+node_garden serial (sender):
+13:43:20.126 seq=287 ch=1 status=OK soil_raw=4095 soil_moisture=0.0%
+13:43:30.126 seq=288 ch=1 status=OK soil_raw=4095 soil_moisture=0.0%
+13:43:40.127 seq=289 ch=1 status=OK soil_raw=4095 soil_moisture=0.0%
+
+node_hub serial (receiver):
+13:29:10.138 ESP-NOW seq=202 soil=0.0 raw=4095
+13:29:20.130 ESP-NOW seq=203 soil=0.0 raw=4095
+13:29:30.131 ESP-NOW seq=204 soil=0.0 raw=4095
+
+Local broker (mosquitto_sub on the gateway PC):
+12:57:00.186 garden/node_garden/telemetry {"ts":1797400619000,"seq":9,"soil_moisture":0,"soil_raw":4095,"ble_seq":0,"ble_connected":0}
+12:57:10.179 garden/node_garden/telemetry {"ts":1797400629000,"seq":10,...}
+12:57:20.186 garden/node_garden/telemetry {"ts":1797400639000,"seq":11,...}
+...
+13:39:30.298 garden/node_garden/telemetry {"ts":1797403169000,"seq":264,...}
+
+Between 12:57:00 and 13:39:30 the broker received 253 packets (seq 9 -> 264). The three
+sequence gaps (200->202, 216->218, 223->225) match node_hub restarts: USB flash at 13:29,
+reset at 13:31:45 and the OTA reboot at 13:32:45 (T14); no packet was lost while node_hub was
+running. The soil reading changed from 4095 (dry, 0 %) to 2738 (36 %) when the probe was put
+in water at 10:44:49, which shows live sensor data travels over the link.
