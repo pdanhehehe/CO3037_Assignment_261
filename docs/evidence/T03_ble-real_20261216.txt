@@ -1,0 +1,42 @@
+T03 - DHT20 on node_ble reaches node_garden over BLE (real hardware, 16/12/2026)
+
+node_ble (YoloUNO #3, DHT20 on the Grove I2C port) is a NimBLE GATT server "garden-ble"
+(service 9e41a765-dd00-4e63-b5a1-c0abb85990cf, characteristic 305a80fa-...-57a122584b7e,
+READ | NOTIFY) and notifies a ble_air_t packet every 5 s. node_garden (YoloUNO #1) is the
+GATT client: it scans by service UUID, connects, subscribes, and puts the air temperature and
+humidity into its ESP-NOW packet to node_hub. Times are PC local time.
+
+Bug found and fixed: node_garden always reported "Connect failed". With NimBLE debug logs
+(CONFIG_NIMBLE_CPP_LOG_LEVEL=4) the client tried to connect to 00:00:00:00:00:00:
+  13:55:20.861 D NimBLEClient: >> connect(00:00:00:00:00:00)
+  13:55:20.861 E NimBLEClient: Invalid peer address;(NULL)
+connectAndSubscribe() called g_client->connect(&device) with a const NimBLEAdvertisedDevice;
+NimBLE-Arduino 1.4 has no overload for a const pointer, so the pointer converted to bool and
+connect(bool deleteAttributes) ran with an empty peer address. Fix: connect(device.getAddress()).
+
+After the fix (debug build):
+  13:57:16.754 D NimBLEClient: >> connect(94:a9:90:f9:0a:e5)
+  13:57:16.811 I NimBLEClient: Connected event
+  13:57:16.845 I NimBLEClient: mtu update event; conn_handle=1 mtu=256
+  13:57:17.506 [BLE] rx seq=736 status=0 temp=28.20 C hum=56.94 %RH
+  13:57:17.926 [BLE] Subscribed to air notifications
+  13:57:22.431 [BLE] rx seq=737 status=0 temp=28.19 C hum=56.94 %RH
+
+Release build, node_garden serial:
+  13:58:23.781 [BLE] Connected to garden-ble
+  13:58:24.480 [BLE] Subscribed to air notifications
+  13:58:26.735 seq=2 ch=1 status=OK soil_raw=4095 soil_moisture=0.0%
+  13:58:26.736 [node_garden] ble_connected=1 ble_seq=749 air_temp=28.10 air_hum=57.28
+  13:58:27.381 [BLE] rx seq=750 status=0 temp=28.10 C hum=57.57 %RH
+
+node_ble serial:
+  13:59:22.335 seq=761 temperature=28.11 C humidity=58.63 %RH clients=1
+
+Local broker (the BLE values travel on over ESP-NOW and node_hub):
+  garden/node_garden/telemetry {"ts":1797404336000,"seq":5,"soil_moisture":0,"soil_raw":4095,
+  "air_temperature":28.10000038,"air_humidity":58.54000092,"ble_seq":755,"ble_connected":1}
+
+CoreIOT dashboard Garden (screenshot T03_ble-dashboard-real_20261216.png): air temperature
+28.1 C, air humidity 58.8 %, BLE link 1, chart "Air temperature and humidity" receives new
+points. BLE (node_ble -> node_garden) and ESP-NOW (node_garden -> node_hub) run at the same
+time on node_garden's single 2.4 GHz radio.
