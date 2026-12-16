@@ -165,7 +165,7 @@ class ToolSession:
     _CONTROL_WORDS = re.compile(
         r"\b(?:bật\s+(?:máy\s+)?bơm|mở\s+(?:máy\s+)?bơm|tắt\s+(?:máy\s+)?bơm|"
         r"dừng\s+(?:máy\s+)?bơm|khởi động\s+(?:máy\s+)?bơm|bơm\s+giúp|"
-        r"tưới\s+(?:giúp|giùm|đi|nhé|nha|luôn)|"
+        r"tưới\s+(?:(?:cây|vườn|nước|cho\s+cây|cho\s+vườn)\s+)?(?:giúp|giùm|đi|nhé|nha|luôn)|"
         r"(?:turn|switch)\s+(?:the\s+)?pump\s+(?:on|off)|"
         r"(?:turn|switch)\s+(?:on|off)\s+(?:the\s+)?pump|"
         r"water\s+(?:it|the\s+garden|the\s+plants)|water\s+please|"
@@ -220,16 +220,23 @@ def _run_tool_call(name, arguments, session):
 
 def _post_json(url: str, payload: dict, headers: dict | None = None, timeout: int = 90) -> dict:
     request_headers = {"Content-Type": "application/json", **(headers or {})}
-    request = Request(url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-                      headers=request_headers, method="POST")
-    try:
-        with urlopen(request, timeout=timeout) as response:
-            body = response.read().decode("utf-8")
-    except HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"LLM HTTP {exc.code}: {detail}") from exc
-    except (URLError, TimeoutError) as exc:
-        raise RuntimeError(f"LLM request failed: {exc}") from exc
+    data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    # 429 and 503 ("high demand") are temporary on the hosted API: retry with a short backoff.
+    for attempt in range(3):
+        request = Request(url, data=data, headers=request_headers, method="POST")
+        try:
+            with urlopen(request, timeout=timeout) as response:
+                body = response.read().decode("utf-8")
+            break
+        except HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            if exc.code in (429, 503) and attempt < 2:
+                log.warning("LLM HTTP %s, retrying in %s s", exc.code, 2 * (attempt + 1))
+                time.sleep(2 * (attempt + 1))
+                continue
+            raise RuntimeError(f"LLM HTTP {exc.code}: {detail}") from exc
+        except (URLError, TimeoutError) as exc:
+            raise RuntimeError(f"LLM request failed: {exc}") from exc
     try:
         value = json.loads(body)
     except json.JSONDecodeError as exc:
