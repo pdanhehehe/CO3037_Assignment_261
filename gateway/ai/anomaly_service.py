@@ -34,6 +34,7 @@ from sklearn.preprocessing import StandardScaler
 TELEMETRY_TOPIC = "garden/node_garden/telemetry"
 PUMP_STATE_TOPIC = "stat/garden_relay/POWER1"
 EVENTS_TOPIC = "garden/ai/events"
+VERBOSE = os.getenv("AI_VERBOSE", "0").strip().lower() in ("1", "true", "yes")
 
 DEFAULT_MODEL_PATH = Path(__file__).resolve().parent / "model.pkl"
 DEFAULT_ENV_PATH = Path(__file__).resolve().parents[1] / ".env"
@@ -248,6 +249,8 @@ class GardenAnomalyMonitor:
                 )
 
         if fault_msg is not None:
+            if VERBOSE:
+                print(f"[AI] {fault_msg} -> sensor_fault (reading not valid, model skipped)", flush=True)
             ev = self._emit_if_allowed(
                 "sensor_fault", "critical", fault_msg, now, now_epoch_ms
             )
@@ -266,6 +269,7 @@ class GardenAnomalyMonitor:
         air_hum = data.get("air_humidity")
 
         anomaly_reasons: list[str] = []
+        z = None
 
         if len(self.moisture_window) >= 10:
             arr = np.asarray(self.moisture_window, dtype=float)
@@ -292,6 +296,19 @@ class GardenAnomalyMonitor:
                 anomaly_reasons.append(
                     f"IsolationForest score={score:.3f} (soil={soil_pct:.1f}%)"
                 )
+
+        if VERBOSE:
+            # One line per reading so the model's decision is visible (AI_VERBOSE=1).
+            temp_txt = f"{float(air_temp):.1f}C" if air_temp is not None else "-"
+            hum_txt = f"{float(air_hum):.1f}%" if air_hum is not None else "-"
+            z_txt = f"{z:.2f}" if z is not None else "-"
+            verdict = "ANOMALY" if anomaly_reasons else "normal"
+            print(
+                f"[AI] soil={soil_pct:.1f}% temp={temp_txt} hum={hum_txt} "
+                f"iforest={score:+.3f} (limit {self.cfg.iforest_threshold:+.3f}) "
+                f"z={z_txt} (limit {self.cfg.zscore_threshold:.1f}) -> {verdict}",
+                flush=True,
+            )
 
         if anomaly_reasons:
             ev = self._emit_if_allowed(
