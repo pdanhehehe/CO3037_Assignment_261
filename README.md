@@ -5,17 +5,17 @@ Course project for **CO3037 – Internet of Things**, Ho Chi Minh City Universit
 | Item | Value |
 |---|---|
 | Instructor | Dr. Nguyễn Hòa Hưng |
-| Class – Group | `[ClassCode]` – `[GroupCode]` |
-| Report | `[ClassCode]_[GroupCode]_IoTReport.pdf` |
-| Demo video | `[link]` |
-| CoreIOT dashboard | `[public link, if any]` |
+| Class – Group | `CC02` – `2452183_2452092_2452020` |
+| Report | `CC02_2452183_2452092_2452020_IoTReport.pdf` |
+| Demo video | [10 clips, one per element group (Google Drive)](https://drive.google.com/drive/folders/108ec3-Hm3TuqNAZkKET8uoTZezNynXfk) |
+| CoreIOT dashboard | [Garden (public)](https://app.coreiot.io/dashboard/9732a100-f227-11f1-8f3c-9d5fb269b645?publicId=613ec6f0-d265-11f1-9298-f795494fee72) |
 | Repository | https://github.com/pdanhehehe/CO3037_Assignment_261 |
 
 | No. | Full name | Student ID | GitHub | Main parts |
 |---|---|---|---|---|
-| 1 | Trịnh Nguyễn Phương Danh | `[Student ID]` | `pdanhehehe` | `[…]` |
-| 2 | Trần Nam Anh | `[Student ID]` | `[handle]` | `[…]` |
-| 3 | Nguyễn Thành Trường An | `[Student ID]` | `[handle]` | `[…]` |
+| 1 | Trịnh Nguyễn Phương Danh | `2452183` | `pdanhehehe` | IoT Gateway (T08), CoreIOT gateway sync (T15), device profiles and dashboard (T11), RuleChain watering (T12), Discord alerts (T13); protocol, diagrams, hardware integration |
+| 2 | Trần Nam Anh | `2452092` | `NAdaRMT` | shared firmware definitions, node_ble (T03), node_garden (T03, T06 sender), Tasmota relay board, AI on the gateway (T09) |
+| 3 | Nguyễn Thành Trường An | `2452020` | `2452020NguyenThanhTruongAn` | node_hub (T06 receiver, T07 web server, T14 OTA), local web UI (T10), virtual assistant (N01), measurement tools |
 
 ## Overview
 
@@ -52,6 +52,23 @@ Status: ⬜ not started · 🟨 implemented, not yet working or not yet tested o
 | T09 | AI on the gateway (event detection) | `gateway/ai` | Backup | ✅ | `T09_ai-events-real` |
 | T03 | Sensor reaches another device over BLE | `firmware/node_ble` → `firmware/node_garden` | Extra | ✅ | `T03_ble-dashboard-real`, `T03_ble-real` |
 | N01 | LLM virtual assistant | `gateway/assistant` | Extra | ✅ | `N01_assistant-real` |
+
+### Demo videos
+
+One clip per element group, recorded on the real devices on 17/12/2026 ([folder](https://drive.google.com/drive/folders/108ec3-Hm3TuqNAZkKET8uoTZezNynXfk)).
+
+| Clip | Elements |
+|---|---|
+| [1-Introduction](https://drive.google.com/file/d/1MF6u-YOrNFr5v3hbic7YSfBGx_ONNE-R/view) | system overview |
+| [2-T03_T06](https://drive.google.com/file/d/1nDg-jr-aR49NDNjAX4o4g4DL3CHvxZ4p/view) | T03, T06 |
+| [3-T08_T11](https://drive.google.com/file/d/1cUKoUZNvnI1aoxzh8aKuihFoJkso2rFC/view) | T08, T11 |
+| [4-T15](https://drive.google.com/file/d/1oqxsovnc0HAcrOcWwpoSIvWMMsFbyVRB/view) | T15 |
+| [5-T12_T13](https://drive.google.com/file/d/16lThMxflrwMn3vbzrVjDO6R1d2torUY1/view) | T12, T13 |
+| [6-T07](https://drive.google.com/file/d/1NfFHqBMKPLOV3oGehnwoHb1xC-PhBZGB/view) | T07 |
+| [7-T10](https://drive.google.com/file/d/1VwTzRSbKAnuB5bEUYKWMJ46cn3aqBvPP/view) | T10 |
+| [8-T09](https://drive.google.com/file/d/17pmJy8ehfhIBwxSCBlat-D_87CQ6qobt/view) | T09 |
+| [9-T14](https://drive.google.com/file/d/1rOR0hrkOANtUOEbVe5RayUN8UStn3E0r/view) | T14 |
+| [10-N01](https://drive.google.com/file/d/1mG4xoPbiJLmWqfTv6nI_j31P81s_EJr2/view) | N01 |
 
 ## 6.1. Repository Link and Directory Structure
 
