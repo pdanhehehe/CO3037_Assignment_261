@@ -9,7 +9,7 @@ Technology elements: T11, T12, T13, T14, T15 · Report sections: 2.3.5, 3.4, 3.6
 | `dashboards/` | Dashboard exports | `<name>_<yyyymmdd>.json` | T11 | `garden_20261209.json` (12 widgets) |
 | `rule_chains/` | Rule chain exports | `<name>_<yyyymmdd>.json` | T12, T13 | `garden_20261209.json` |
 | `device_profiles/` | Device profile exports | `<name>_<yyyymmdd>.json` | T11 | `garden-node_20261209.json`, `garden-relay_20261209.json` |
-| `ota/` | OTA notes (no binaries) | firmware title, versions, upload steps, logs | T14 | to create |
+| `ota/` | OTA notes (no binaries) | firmware title, versions, upload steps, logs | T14 | ota/README.md |
 
 ## Devices
 
